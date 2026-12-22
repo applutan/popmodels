@@ -1,0 +1,1041 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{csquotes}
+\MakeOuterQuote{"}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{
+    colormap={phasemap}{
+        color(0)=(gray!30)
+        color(1)=(orange!85!black)
+        color(2)=(blue!65!white)
+        color(3)=(red!75!black)
+    }
+}
+\usepackage{subcaption}
+\usepackage[pdfusetitle]{hyperref}
+
+\title{Abstract Discrete-Time Population Dynamics with Per-Capita Resource and Toxin Fields}
+\author{Gemma Knee}
+\date{December 2026}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalise and test a minimal, non-biological, discrete-time model of a finite age-structured population $P_t \subseteq X$ coupled to two scalar ambient fields: a resource field $\mathcal{R}_t$ and a toxin field $\mathcal{T}_t$. Reproduction acts via pairwise-disjoint $\sigma$-matchings inside a fertile age band $F_t$ modulated by passive per-capita resource dilution $\rho_t = \mathcal{R}_t / (n_t + n_0)$, while premature deletion combines a toxin hazard $h(\mathcal{T}_t)$ hitting unity at $\mathcal{T}_1$, an optional Weibull wear-out hazard, and an optional resource-scarcity survival hazard $h_{\mathcal{R}}(\rho_t^{\mathrm{pre}})$. The formulation preserves any underlying finite group action $G \curvearrowright X$ via $G$-invariant scalar fields and optional $G$-equivariant compatibility relations, even when $\mathcal{R}_t$ couples population-wide consumption $-c n_t$ to age-weighted production $r(Y_t)$ over a log-concave cohort profile $w(a)$. Numerical trials, exact continuum Jacobian analysis, 14-D Sobol screening, and 2-D bifurcation slices characterise the viable region as an unbounded hyperbolic wedge. A zero-sum cohort resource-boost experiment then shows that on a well-provisioned convex baseline, granting extra slices of $\mathcal{R}_t$ to age cohorts systematically contracts—and at strong diversion collapses—the population via Jensen's inequality (governed almost entirely by the diverted share $f_{\mathrm{div}}$), whereas on a concave subsistence-threshold baseline moderate boosts expand both population and resource. Finally, replacing the fixed onset tick with a 1-bit autonomous Schmitt trigger on $\mathcal{R}_t$ converts fatal collapse into mechanical boom--bust relaxation cycles without requiring volition or foresight.
+\end{abstract}
+
+\section{Model Specification}
+
+We begin with the minimal age-blind baseline; Sections~4, 5, and~7 progressively introduce Weibull wear-out, age-weighted productivity, resource-scarcity survival, and cohort resource boosts, while Section~8 removes the fixed onset clock via an autonomous hysteresis switch.
+
+Let $X$ be a large or infinite ambient set—optionally carrying a finite group action $G \curvearrowright X$—and fix a maximal integer age $M \in \mathbb{N}_{\ge 1}$ with age domain $\mathbb{N}_M := \{0, 1, \dots, M\}$. On an integer clock $t \in \mathbb{N}_0$, the system state is the quadruple $(P_t, A_t, \mathcal{R}_t, \mathcal{T}_t)$ consisting of a finite active set $P_t \subseteq X$, an age map $A_t : P_t \to \mathbb{N}_M$, a resource level $\mathcal{R}_t \in [\mathcal{R}_0, \infty)$ with floor $\mathcal{R}_0 \ge 0$, and a toxin level $\mathcal{T}_t \in [0, \mathcal{T}_1]$ with lethal ceiling $\mathcal{T}_1 > 0$.
+
+Each tick $t \to t+1$ executes five ordered steps:
+
+\begin{enumerate}
+\item \textbf{Deletion and survivors ($\Omega_t, S_t$).} Fix a non-decreasing toxin hazard $h : [0, \mathcal{T}_1] \to [0, 1]$ satisfying $h(0) = 0$ and $h(\mathcal{T}_1) = 1$. Delete all individuals of maximal age $M$ together with a toxin-deleted subset $\Omega_t^{\mathrm{tox}}$ removing a proportion (or independent probability) $h(\mathcal{T}_t)$ of the remainder:
+\[
+\Omega_t = \{ p \in P_t \mid A_t(p) \ge M \} \cup \Omega_t^{\mathrm{tox}}
+\]
+Write $S_t := P_t \setminus \Omega_t$ for the surviving set and $n_t := |S_t|$ for its cardinality. Whenever $\mathcal{T}_t = \mathcal{T}_1$, we have $h(\mathcal{T}_t) = 1$ and $S_t = \emptyset$.
+
+\item \textbf{Fertile band and $\sigma$-matching ($F_t, \mathcal{M}_t$).} Fix integer bounds $0 < \mu_1 \le \mu_2 < M$ (band width $W := \mu_2 - \mu_1 + 1$) and tuple arity $\sigma \in \mathbb{N}_{\ge 1}$ (here $\sigma = 2$). Define the surviving fertile band by
+\[
+F_t = \{ p \in S_t \mid \mu_1 \le A_t(p) \le \mu_2 \}
+\]
+Let $\binom{F_t}{\sigma} := \{ e \subseteq F_t \mid |e| = \sigma \}$ denote the set of unordered $\sigma$-combinations of $F_t$, optionally intersected with a $G$-invariant compatibility relation $\mathcal{C} \subseteq \binom{X}{\sigma}$. Select a maximal pairwise-disjoint $\sigma$-matching $\mathcal{M}_t \subseteq \binom{F_t}{\sigma}$ satisfying
+\[
+e \cap e' = \emptyset \quad \text{for all distinct } e, e' \in \mathcal{M}_t
+\]
+In the unconstrained case $\mathcal{C} = \binom{X}{\sigma}$, $|\mathcal{M}_t| = \lfloor |F_t| / \sigma \rfloor$.
+
+\item \textbf{Passive per-capita dilution and addition ($\Pi_t$).} Define the per-capita resource availability
+\[
+\rho_t := \frac{\mathcal{R}_t}{n_t + n_0}
+\]
+for a fixed ambient dilution constant $n_0 > 0$. Fix a non-decreasing generative response $\phi : [0, \infty) \to [0, \phi_{\max}]$ with $\phi(0) < \sigma / W < \phi_{\max} \le 1$. Form the generating subset $\mathcal{G}_t \subseteq \mathcal{M}_t$ at rate $\phi(\rho_t)$—either deterministically with $|\mathcal{G}_t| = \lfloor \phi(\rho_t) |\mathcal{M}_t| \rfloor$, or stochastically via independent $\mathrm{Bernoulli}(\phi(\rho_t))$ trials—and set
+\[
+\Pi_t = \mu(\mathcal{G}_t)
+\]
+where $\mu : \mathcal{G}_t \to X \setminus P_t$ is an injective (optionally $G$-equivariant) map into fresh elements.
+
+\item \textbf{Population and age update ($P_{t+1}, A_{t+1}$).} Set
+\[
+P_{t+1} = S_t \sqcup \Pi_t
+\]
+with $A_{t+1}(p) = 1 + A_t(p)$ for $p \in S_t$ and $A_{t+1}(\pi) = 0$ for $\pi \in \Pi_t$. Since every $p \in S_t$ satisfies $A_t(p) \le M - 1$, the map $A_{t+1}$ lands back in $\mathbb{N}_M$. Furthermore, $\mathcal{T}_t = \mathcal{T}_1$ implies $S_t = F_t = \Pi_t = \emptyset$ and thus $P_{t+1} = \emptyset$.
+
+\item \textbf{Field updates ($\mathcal{R}_{t+1}, \mathcal{T}_{t+1}$).} Fix relaxation rates $\delta_{\mathcal{R}}, \delta_{\mathcal{T}} \in (0, 1]$, a bounded non-decreasing re-creation map $r : \mathbb{N}_0 \to \mathbb{R}_{\ge 0}$ with $r(0) = 0$ and $r_{\max} := \sup_n r(n) < \infty$, and a non-decreasing scrubbing map $s : \mathbb{N}_0 \to \mathbb{R}_{\ge 0}$ with $s(0) = 0$:
+\begin{align*}
+\mathcal{R}_{t+1} &= \mathcal{R}_t - \delta_{\mathcal{R}}(\mathcal{R}_t - \mathcal{R}_0) + r(n_t) \\
+\mathcal{T}_{t+1} &= \max\!\Big(0,\; \mathcal{T}_t + \delta_{\mathcal{T}}(\mathcal{T}_1 - \mathcal{T}_t) - s(n_t)\Big)
+\end{align*}
+\end{enumerate}
+
+\begin{remark}[Group equivariance and non-volitional regulation]
+Because $\mathcal{R}_t$ and $\mathcal{T}_t$ depend only on the cardinalities $n_t$, they are $G$-invariant scalars; the tick transition therefore commutes with any finite group action $G \curvearrowright X$ whenever $\mathcal{C}$ and $\mu$ are $G$-equivariant. Moreover, per-capita scaling $\rho_t = \mathcal{R}_t / (n_t + n_0)$ requires no volition or global awareness: it arises mechanically from uniform passive partitioning of a finite resource pool across $n_t$ contenders plus a background dilution volume $n_0$.
+\end{remark}
+
+\section{Equilibrium Analysis}
+
+In the unconstrained continuum limit, a constant survivor count $n$ induces unique steady-state field levels
+\[
+\mathcal{R}^*(n) = \mathcal{R}_0 + \frac{r(n)}{\delta_{\mathcal{R}}}
+\qquad\text{and}\qquad
+\mathcal{T}^*(n) = \max\!\left(0,\; \mathcal{T}_1 - \frac{s(n)}{\delta_{\mathcal{T}}}\right)
+\]
+with corresponding per-capita share $\rho^*(n) = \mathcal{R}^*(n) / (n + n_0)$ and per-tick survival probability $q(n) := 1 - h(\mathcal{T}^*(n))$.
+
+\begin{proposition}[Net lifetime reproduction and bistability]
+At constant fields $(\mathcal{R}^*(n), \mathcal{T}^*(n))$, an individual created in $\Pi_{t-1}$ enters the surviving fertile band $F_{t+a}$ at age $a \in \{\mu_1, \dots, \mu_2\}$ with cumulative probability $q(n)^{a+1}$. Consequently, the net lifetime reproduction number is
+\[
+R_0(n) = \frac{\phi(\rho^*(n))}{\sigma} \sum_{a = \mu_1}^{\mu_2} q(n)^{a+1}
+\]
+Any non-zero continuum equilibrium satisfies $R_0(n^*) = 1$, with total pre-deletion population
+\[
+P^* = n^* \, \frac{\sum_{a=0}^{M} q(n^*)^a}{\sum_{a=0}^{M-1} q(n^*)^{a+1}}
+\]
+\end{proposition}
+
+Because $\mathcal{R}^*(n) \le \mathcal{R}_0 + r_{\max} / \delta_{\mathcal{R}}$ is uniformly bounded above, $\rho^*(n) \to 0$ as $n \to \infty$, forcing $R_0(n) \to \phi(0) W / \sigma < 1$ and guaranteeing an upper carrying capacity $N^*$. Conversely, as $n \to 0^+$, $s(n) \to 0$ drives $\mathcal{T}^*(n) \to \mathcal{T}_1$ and $q(n) \to 0$, forcing $R_0(n) \to 0$ and creating an intrinsic lower Allee collapse threshold $N_{\min} \in (0, N^*)$ whenever $R_0$ exceeds $1$ on an intermediate band.
+
+\section{Numerical Parametrisation and Trials}
+
+For all trials we adopt the functional forms
+\begin{align*}
+r(n) &= \frac{\alpha n}{1 + n / K_{\mathcal{R}}} &
+s(n) &= \frac{\beta n}{1 + n / K_{\mathcal{T}}} \\
+\phi(\rho) &= \phi_{\max} \frac{\rho^k}{\rho_{1/2}^k + \rho^k} &
+h(\mathcal{T}) &= \left(\frac{\mathcal{T}}{\mathcal{T}_1}\right)^\gamma
+\end{align*}
+The baseline parameter set takes $M = 80$, $\mu_1 = 15$, $\mu_2 = 45$ ($W = 31$), $\sigma = 2$, $\phi_{\max} = 0.25$, $\rho_{1/2} = 1.0$, $k = 1$, $n_0 = 50$, $\mathcal{R}_0 = 0$, $\delta_{\mathcal{R}} = 0.10$, $\alpha = 0.15$, $K_{\mathcal{R}} = 300$, $\mathcal{T}_1 = 1.0$, $\delta_{\mathcal{T}} = 0.10$, $\beta = 0.0008$, $K_{\mathcal{T}} = 500$, and $\gamma = 2$. All runs were generated by the parameterised simulator \texttt{tools/pop\_sim.py}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.78\textwidth,
+    height=5.2cm,
+    xlabel={$n$},
+    ylabel={$R_0(n)$},
+    xmin=0, xmax=1600,
+    ymin=0, ymax=2.2,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\small}
+]
+\addplot[thick, blue!75!black] table[x=n, y=R0] {data/baseline_R0_curve.dat};
+\addlegendentry{$R_0(n)$}
+\addplot[dashed, red!75!black, domain=0:1600] {1};
+\addlegendentry{$R_0 = 1$}
+\addplot[only marks, mark=o, mark size=2.6pt, thick, red!75!black] coordinates {(139.15, 1.0)};
+\addplot[only marks, mark=*, mark size=2.4pt, blue!75!black] coordinates {(927.58, 1.0)};
+\node[above right, font=\footnotesize] at (axis cs:145, 1.04) {$n_{\min}$};
+\node[above right, font=\footnotesize] at (axis cs:935, 1.04) {$n^*$};
+\end{axis}
+\end{tikzpicture}
+\caption{Baseline steady-state reproduction curve $R_0(n)$ and equilibrium roots}
+\label{fig:r0curve}
+\end{figure}
+
+Figure~\ref{fig:r0curve} displays the baseline curve $R_0(n)$: toxin drift suppresses reproduction below the repelling Allee threshold $n_{\min} \approx 139.2$ ($P_{\min} \approx 142.3$), while passive resource dilution pulls $R_0(n)$ back down through unity at the attracting carrying capacity $n^* \approx 927.6$ ($P^* \approx 939.2$, $\mathcal{R}^* \approx 340.0$, $\mathcal{T}^* = 0$).
+
+We begin with five trials spanning the qualitative regimes of the age-blind model (Trials~1--5 in Table~\ref{tab:trials}; Trials~6--9 are introduced in Sections~4 and~5):
+
+\begin{itemize}
+\item \textbf{Trial 1 (Baseline convergence).} Starting from $N_0 = 500$, $\mathcal{R}_0^{\mathrm{init}} = 200$, $\mathcal{T}_0^{\mathrm{init}} = 0.05$, the continuum trajectory settles directly onto $P^* = 939.2$ while the finite stochastic realisation fluctuates tightly around it (tail-100 mean $965.1 \pm 16.9$).
+\item \textbf{Trial 2 (Allee collapse).} Starting just below the repelling threshold ($N_0 = 110$, $\mathcal{R}_0^{\mathrm{init}} = 80$, $\mathcal{T}_0^{\mathrm{init}} = 0.25$), scrubbing fails to outpace ambient toxin inflow; $P_t$ reaches extinction at $t = 18$, after which $\mathcal{R}_t \downarrow 0$ and $\mathcal{T}_t \uparrow 1$ monotonically.
+\item \textbf{Trial 3 (Recovery from overload).} Starting far above equilibrium ($N_0 = 3000$, $\mathcal{R}_0^{\mathrm{init}} = 300$, $\mathcal{T}_0^{\mathrm{init}} = 0$), passive dilution depresses $\phi(\rho_t)$ below $\sigma / W$ until natural age-$M$ attrition returns $|P_t|$ to the same attractor (tail-100 mean $943.0 \pm 28.0$).
+\item \textbf{Trial 4 (Lagged-field cohort oscillations).} Slowing resource relaxation ($\delta_{\mathcal{R}} = 0.04$, $\alpha = 0.06$, preserving $\mathcal{R}_{\max}$) and sharpening the response ($\phi_{\max} = 0.95$, $k = 10$, $\rho_{1/2} = 0.36$) destabilises the point attractor via a Hopf bifurcation, producing sustained cohort oscillations around $P^* \approx 1278.2$ in both continuum and stochastic modes.
+\item \textbf{Trial 5 ($\mathbb{Z}_2$-orbit compatibility).} Keeping the baseline fields identical, we endow $X = X_+ \sqcup X_-$ with a free $\mathbb{Z}_2$ action and restrict $\mathcal{C}$ to cross-orbit pairs so $|\mathcal{M}_t| = \min(|F_t^+|, |F_t^-|)$ with unbiased $\mathbb{Z}_2$ assignment at birth. The population still stabilises cleanly, but finite-sample orbit imbalance reduces the effective matching count by $\mathbb{E}[\big||F_t^+| - |F_t^-|\big|/2] \approx \sqrt{|F_t| / (2\pi)}$, shifting the stochastic steady state slightly downward to $868.7 \pm 20.2$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Trial & $N_0$ & $P_{\mathrm{final}}$ & Tail-100 $|P_t|$ & $\mathcal{R}_{\mathrm{final}}$ & $\mathcal{T}_{\mathrm{final}}$ & $P^*$ \\
+\midrule
+1a. Baseline (stochastic) & 500 & 944.0 & $965.1 \pm 16.9$ & 340.8 & 0.000 & 939.2 \\
+1b. Baseline (continuum) & 500 & 939.2 & $939.2 \pm 0.0$ & 340.0 & 0.000 & 939.2 \\
+2. Allee collapse ($t_{\mathrm{ext}}=18$) & 110 & 0.0 & $0.0 \pm 0.0$ & 0.0 & 1.000 & 142.3 / 939.2 \\
+3. Overload recovery & 3000 & 878.0 & $943.0 \pm 28.0$ & 335.8 & 0.000 & 939.2 \\
+4a. Lagged cycle (stochastic) & 500 & 1267.0 & $1274.7 \pm 40.5$ & 361.8 & 0.000 & 1278.2 \\
+4b. Lagged cycle (continuum) & 500 & 1262.8 & $1278.1 \pm 32.5$ & 362.2 & 0.000 & 1278.2 \\
+5. $\mathbb{Z}_2$-orbit matching & 500 & 890.0 & $868.7 \pm 20.2$ & 335.6 & 0.000 & 939.2 \\
+6a. Persistent-toxin exp. (stoch.) & 12000 & 14397.0 & $14218.8 \pm 65.7$ & 7409.2 & 0.141 & 14523.4 \\
+6b. Persistent-toxin exp. (cont.) & 12000 & 14476.0 & $14435.4 \pm 28.6$ & 7422.3 & 0.141 & 14523.4 \\
+7a. Weibull $\kappa=3.5$ (stoch.) & 8000 & 9677.0 & $9663.3 \pm 72.6$ & 4104.9 & 0.000 & 9755.1 \\
+7b. Weibull $\kappa=3.5$ (cont.) & 8000 & 9754.1 & $9751.4 \pm 2.3$ & 4112.1 & 0.000 & 9755.1 \\
+8a. Age-prod: prime pyramid & 600 & 1118.0 & $1098.5 \pm 17.9$ & 136.7 & 0.000 & 1117.2 \\
+8b. Age-prod: old ($t_{\mathrm{ext}}=34$) & 600 & 0.0 & $0.0 \pm 0.0$ & 0.0 & 1.000 & 136.9 / 1117.2 \\
+8c. Age-prod: young waves & 600 & 1110.0 & $1169.6 \pm 80.2$ & 151.6 & 0.000 & 1117.2 \\
+9. Age-prod + Weibull $\kappa=3.5$ & 600 & 1298.0 & $1306.1 \pm 22.0$ & 215.8 & 0.000 & 1312.3 \\
+\bottomrule
+\end{tabular}
+\caption{Summary of numerical trials generated by \texttt{tools/pop\_sim.py}}
+\label{tab:trials}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.86\textwidth,
+    height=6.0cm,
+    xlabel={$t$},
+    ylabel={$|P_t|$},
+    xmin=0, xmax=400,
+    ymin=0, ymax=3100,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\footnotesize, cells={anchor=west}}
+]
+\addplot[thick, blue!75!black] table[x=t, y=P] {data/trial1_stable_stoch.dat};
+\addlegendentry{1a: $N_0=500$}
+\addplot[thick, dashed, black] table[x=t, y=P] {data/trial1_stable_cont.dat};
+\addlegendentry{1b: continuum}
+\addplot[thick, red!75!black] table[x=t, y=P] {data/trial2_allee_collapse.dat};
+\addlegendentry{2: $N_0=110$}
+\addplot[thick, green!55!black] table[x=t, y=P] {data/trial3_overshoot_recovery.dat};
+\addlegendentry{3: $N_0=3000$}
+\addplot[thick, orange!85!black] table[x=t, y=P] {data/trial5_z2_compat.dat};
+\addlegendentry{5: $\mathbb{Z}_2$}
+\addplot[dotted, gray!80!black, thick, domain=0:400] {939.17};
+\end{axis}
+\end{tikzpicture}
+\caption{Population trajectories $|P_t|$ for Trials~1, 2, 3, and~5}
+\label{fig:trajectories}
+\end{figure}
+
+Figure~\ref{fig:trajectories} confirms that trajectories initialised above $N_{\min}$ (whether below or far above $P^*$) converge to the same carrying capacity, whereas Trial~2 collapses rapidly to $\emptyset$. Figure~\ref{fig:fields} contrasts the field evolution in Trials~1 and~2: in the viable run, scrubbing drives $\mathcal{T}_t \to 0$ within a few ticks while $\mathcal{R}_t$ rises to $\mathcal{R}^* \approx 340$; in the sub-critical run, $\mathcal{T}_t \uparrow 1$ and $\mathcal{R}_t \downarrow 0$ monotonically once $P_t$ vanishes.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\textwidth,
+    height=4.7cm,
+    xlabel={$t$},
+    ylabel={$\mathcal{R}_t$},
+    xmin=0, xmax=120,
+    ymin=0, ymax=380,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend style={at={(0.97,0.5)}, anchor=east, font=\footnotesize}
+]
+\addplot[thick, blue!75!black] table[x=t, y=R] {data/trial1_stable_stoch.dat};
+\addlegendentry{Trial 1}
+\addplot[thick, red!75!black] table[x=t, y=R] {data/trial2_allee_collapse.dat};
+\addlegendentry{Trial 2}
+\end{axis}
+\end{tikzpicture}
+\caption{Resource field $\mathcal{R}_t$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\textwidth,
+    height=4.7cm,
+    xlabel={$t$},
+    ylabel={$\mathcal{T}_t$},
+    xmin=0, xmax=120,
+    ymin=0, ymax=1.05,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend style={at={(0.97,0.5)}, anchor=east, font=\footnotesize}
+]
+\addplot[thick, blue!75!black] table[x=t, y=T] {data/trial1_stable_stoch.dat};
+\addlegendentry{Trial 1}
+\addplot[thick, red!75!black] table[x=t, y=T] {data/trial2_allee_collapse.dat};
+\addlegendentry{Trial 2}
+\end{axis}
+\end{tikzpicture}
+\caption{Toxin field $\mathcal{T}_t$}
+\end{subfigure}
+\caption{Ambient field trajectories in Trial~1 (viable) versus Trial~2 (Allee collapse)}
+\label{fig:fields}
+\end{figure}
+
+Finally, Figure~\ref{fig:osc_ages} illustrates two structural properties of the model: on the left, slowing $\delta_{\mathcal{R}}$ and steepening $\phi(\rho)$ yields sustained cohort waves around $P^* = 1278.2$ (a phenomenon inaccessible to memoryless density caps without delay); on the right, once $\mathcal{T}_t = 0$ at equilibrium, sharp cutoff deletion at $M$ produces a flat rectangular steady-state age profile $x_a^* = P^* / (M + 1) \approx 11.6$ around which the finite stochastic cohort counts fluctuate.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.8cm,
+    xlabel={$t$},
+    ylabel={$|P_t|$},
+    xmin=0, xmax=600,
+    ymin=450, ymax=1420,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south east,
+    legend style={font=\footnotesize}
+]
+\addplot[thick, teal!80!black] table[x=t, y=P] {data/trial4_oscillatory_stoch.dat};
+\addlegendentry{stoch.}
+\addplot[thick, black, dashed] table[x=t, y=P] {data/trial4_oscillatory_cont.dat};
+\addlegendentry{cont.}
+\end{axis}
+\end{tikzpicture}
+\caption{Trial~4 cohort oscillations}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.8cm,
+    xlabel={$a$},
+    ylabel={$|A_{400}^{-1}(a)|$},
+    xmin=0, xmax=80,
+    ymin=0, ymax=26,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[ybar, bar width=1.4pt, fill=blue!45, draw=blue!70!black] table[x=age, y=count] {data/trial1_stable_stoch_ages.dat};
+\addlegendentry{stoch.}
+\addplot[thick, black] table[x=age, y=count] {data/trial1_stable_cont_ages.dat};
+\addlegendentry{cont.}
+\end{axis}
+\end{tikzpicture}
+\caption{Trial~1 age profile at $t=400$}
+\end{subfigure}
+\caption{Lagged-field cohort waves (Trial~4) and steady-state age distribution (Trial~1)}
+\label{fig:osc_ages}
+\end{figure}
+
+\section{Large-Population Exponential and Weibull Age Profiles}
+
+In Trial~1, two features made Figure~\ref{fig:osc_ages}(b) appear flat and noisy: scrubbing drove $\mathcal{T}^* = 0$ (yielding zero pre-$M$ mortality and a strictly uniform rectangular steady state $x_a^* = P^*/(M+1)$), while the modest population size ($P^* \approx 939$) left only $\approx 11.6$ individuals per single-tick cohort ($\approx 30\%$ binomial jitter).
+
+In any closed stationary population whose additions enter exclusively at age~$0$, every cohort $a+1$ is a surviving subset of cohort~$a$ one tick earlier, so stationarity enforces monotonicity:
+\[
+x_0^* \ge x_1^* \ge x_2^* \ge \dots \ge x_M^* \ge 0
+\]
+Thus a stationary standing age distribution cannot exhibit an interior mode ($x_a^* > x_0^*$) such as a $\mathrm{Gamma}(k > 1)$ or $\mathrm{Weibull}(\kappa > 1)$ density; interior humps in the standing profile arise only transiently during contractions or cohort waves. Nevertheless, scaling $P^*$ to $\sim 10^4$ reveals two clean, lifelike stationary age laws:
+
+\begin{enumerate}
+\item \textbf{Trial~6 (Persistent-toxin exponential, $\kappa = 1$).} Keeping the baseline age-independent rules completely unchanged, we scale the field capacities by $10\times$ ($K_{\mathcal{R}} = 3000$, $n_0 = 500$, $\alpha = 0.30$, $\phi_{\max} = 0.35$) and cap scrubbing slightly below ambient drift ($\beta = 1.78 \times 10^{-4}$, $K_{\mathcal{T}} = 500$, so $\sup_n s(n) = 0.089 < \delta_{\mathcal{T}} \mathcal{T}_1 = 0.10$). Equilibrium holds a persistent background toxin $\mathcal{T}^* \approx 0.141$ ($h^* \approx 0.0197$), producing a smooth truncated exponential (i.e.\ $\mathrm{Weibull}(1) / \mathrm{Gamma}(1)$) standing age distribution $x_a^* \propto (1 - h^*)^a$ at $P^* \approx 14\,523$ (Figure~\ref{fig:large_ages}(a)).
+
+\item \textbf{Trial~7 (Weibull senescence, $\kappa = 3.5$, $\eta = 62$).} Generalising step~1 of the tick rule to an optional discrete Weibull wear-out hazard via competing risks gives per-tick survival probability
+\[
+q(a, \mathcal{T}) = \big(1 - h(\mathcal{T})\big) \exp\!\left(-\left[\left(\frac{a+1}{\eta}\right)^\kappa - \left(\frac{a}{\eta}\right)^\kappa\right]\right)
+\]
+whose telescoping product yields exact cumulative survival $\ell(a) = (1 - h(\mathcal{T}))^a \exp(-(a/\eta)^\kappa)$ for $a \in \mathbb{N}_M$. With $K_{\mathcal{R}} = 3000$, $n_0 = 500$, $\alpha = 0.18$, $\beta = 8.0 \times 10^{-5}$, $K_{\mathcal{T}} = 5000$, $\kappa = 3.5$, and $\eta = 62$, the population stabilises at $P^* \approx 9755$ with $\mathcal{T}^* = 0$. The standing age profile follows a smooth Weibull survival shoulder (Figure~\ref{fig:large_ages}(b)), while the age-at-death distribution of deletions entering $\Omega_t$ recovers the textbook hump-shaped $\mathrm{Weibull}(3.5)$ density peaking near $a \approx \eta((\kappa-1)/\kappa)^{1/\kappa} \approx 56$ (Figure~\ref{fig:death_weibull}), with the remaining $8.7\%$ survival tail truncated at the hard cap $M = 80$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.8cm,
+    xlabel={$a$},
+    ylabel={$|A_{500}^{-1}(a)|$},
+    xmin=0, xmax=80,
+    ymin=0, ymax=420,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[ybar, bar width=1.4pt, fill=red!40, draw=red!70!black] table[x=age, y=count] {data/trial6_exp_stoch_ages.dat};
+\addlegendentry{stoch.}
+\addplot[thick, black] table[x=age, y=count] {data/trial6_exp_cont_ages.dat};
+\addlegendentry{cont.}
+\end{axis}
+\end{tikzpicture}
+\caption{Trial~6 ($\mathcal{T}^* \approx 0.141$, exponential)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.8cm,
+    xlabel={$a$},
+    ylabel={$|A_{400}^{-1}(a)|$},
+    xmin=0, xmax=80,
+    ymin=0, ymax=230,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[ybar, bar width=1.4pt, fill=teal!45, draw=teal!75!black] table[x=age, y=count] {data/trial7_weibull_stoch_ages.dat};
+\addlegendentry{stoch.}
+\addplot[thick, black] table[x=age, y=count] {data/trial7_weibull_cont_ages.dat};
+\addlegendentry{cont.}
+\end{axis}
+\end{tikzpicture}
+\caption{Trial~7 ($\kappa=3.5, \eta=62$, Weibull)}
+\end{subfigure}
+\caption{Large-population stationary standing age distributions (Trials~6 and~7)}
+\label{fig:large_ages}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.76\textwidth,
+    height=4.9cm,
+    xlabel={$a$},
+    ylabel={deaths / tick},
+    xmin=0, xmax=79,
+    ymin=0, ymax=4.6,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[ybar, bar width=2.2pt, fill=purple!40, draw=purple!75!black, restrict x to domain=0:79] table[x=age, y=deaths] {data/trial7_weibull_stoch_ages.dat};
+\addlegendentry{stoch. (tail-100 mean)}
+\addplot[thick, black, restrict x to domain=0:79] table[x=age, y=deaths] {data/trial7_weibull_cont_ages.dat};
+\addlegendentry{cont.}
+\end{axis}
+\end{tikzpicture}
+\caption{Pre-cutoff age-at-death distribution for Trial~7 ($a \in [0, 79]$)}
+\label{fig:death_weibull}
+\end{figure}
+
+\section{Age-Weighted Productivity and Consumption}
+
+In Sections~1--4, $\mathcal{R}_t$ and $\mathcal{T}_t$ depend on $P_t$ solely through its surviving headcount $n_t = |S_t|$. We now allow $\mathcal{R}_t$ to decrease with total headcount $n_t$ while increasing through an age-structured productive band analogous to the fertile band $F_t$. Let $x_{t,a} := |\{ p \in S_t \mid A_t(p) = a \}|$ be the surviving count at age~$a$, and fix a log-concave cohort productivity profile $w : \mathbb{N}_{M-1} \to [0, 1]$ normalised so $\max_a w(a) = 1$. Define total productive output $Y_t$ and the population's productive fraction $\theta_t$ by
+\[
+Y_t := \sum_{a=0}^{M-1} w(a)\, x_{t,a}
+\qquad\text{and}\qquad
+\theta_t := \frac{Y_t}{n_t}
+\]
+Because any finite group action $G \curvearrowright X$ preserves ages ($(g \cdot A_t)(g \cdot x) = A_t(x)$), every cohort count $x_{t,a}$—and hence $Y_t$ and $\theta_t$—is strictly $G$-invariant; introducing age-weighted productivity preserves full $G$-equivariance.
+
+Combining saturating re-creation $r(Y_t) = \frac{\alpha Y_t}{1 + Y_t / K_{\mathcal{R}}}$ with population-wide linear consumption $-c n_t$ ($c > 0$) gives
+\[
+\mathcal{R}_{t+1} = \max\!\Big(\mathcal{R}_0,\; \mathcal{R}_t - \delta_{\mathcal{R}}(\mathcal{R}_t - \mathcal{R}_0) + r(Y_t) - c n_t\Big)
+\]
+At a steady toxin level $\mathcal{T}^*$ with survival profile $\ell(a)$, the stationary productive fraction is
+\[
+\theta^*(\mathcal{T}^*) = \frac{\sum_{a=0}^{M-1} w(a)\,\ell(a+1)}{\sum_{a=0}^{M-1} \ell(a+1)}
+\]
+Sustaining a positive resource surplus requires $\alpha \theta^* > c$, and as $n$ increases, linear consumption $-c n$ eventually overtakes saturating production $r(\theta^* n)$, pulling $\mathcal{R}^*(n)$ back down to $\mathcal{R}_0$.
+
+For Trials~8a--8c and~9 we use the strictly log-concave Beta profile
+\[
+w(a) = \left(\frac{a}{a_{\mathrm{peak}}}\right)^{p} \left(\frac{M - a}{M - a_{\mathrm{peak}}}\right)^{q}
+\]
+with $a_{\mathrm{peak}} = 38$, $p + q = 6$ ($p = 2.85$, $q = 3.15$), $\alpha = 0.40$, $c = 0.11$, $K_{\mathcal{R}} = 1000$, $\delta_{\mathcal{R}} = 0.08$, $\phi_{\max} = 0.30$, $\rho_{1/2} = 0.50$, and gentle Hill exponent $k = 1$, keeping the baseline toxin parameters active ($\beta = 0.0008$, $K_{\mathcal{T}} = 500$). All four runs begin from the identical headcount $N_0 = 600$ and initial fields $\mathcal{R}_0^{\mathrm{init}} = 250$, $\mathcal{T}_0^{\mathrm{init}} = 0.02$ (Table~\ref{tab:trials} and Figures~\ref{fig:prod_trials}--\ref{fig:prod_waves}):
+
+\begin{itemize}
+\item \textbf{Age-pyramid tipping point (Trials~8a vs.\ 8b).} Initialised with a prime-age pyramid (\texttt{prime}), the population starts with high $\theta_0$ and climbs cleanly to $P^* = 1117.2$ (tail-100 $1098.5 \pm 17.9$). Initialised with the exact same headcount $N_0 = 600$ (over four times the Allee threshold $P_{\min} = 136.9$) but skewed into older post-productive cohorts (\texttt{old}), $\theta_t$ falls below $c / \alpha$, draining $\mathcal{R}_t \to 0$ and collapsing the population to extinction at $t = 34$.
+\item \textbf{Endogenous demographic-dividend and ageing-crunch waves (Trial~8c).} Initialised with a young pyramid (\texttt{young}, $\theta_0 = 0.159$), youth dependency first drains $\mathcal{R}_t$ from $250$ down to $18.1$ by $t = 8$. As that cohort matures into peak $w(a)$, $\theta_t$ surges to $0.569$, re-inflating $\mathcal{R}_t$ to $328.5$ and driving $|P_t|$ to a peak of $1643$ at $t = 62$. Once that mega-cohort ages past peak productivity into retirement ($t = 80\text{--}108$), $\theta_t$ plunges to $0.360$, forcing $\mathcal{R}_t = 0$ (zero births) and contracting $|P_t|$ to $449$ at $t = 168$ before rebounding in large damped demographic waves (Figure~\ref{fig:prod_waves}), purely under $k = 1$.
+\item \textbf{Mortality--productivity paradox (Trial~9).} Adding Weibull wear-out ($\kappa = 3.5$, $\eta = 62$) under identical $w(a)$, $\alpha$, $c$, and $K_{\mathcal{R}}$ trims the post-productive tail $a \in [60, 80]$ while preserving cohorts across peak $w(a)$. This raises $\theta^*$ from $0.4566$ (rectangular) to $0.5109$ ($+11.9\%$), boosting $\mathcal{R}^*$ from $158.0$ to $213.1$ ($+34.9\%$) and \emph{increasing} equilibrium population size $P^*$ from $1117.2$ to $1312.3$ ($+17.5\%$, confirmed stochastically at $1306.1 \pm 22.0$).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.36\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.92\textwidth,
+    height=4.8cm,
+    xlabel={$a$},
+    ylabel={$w(a)$},
+    xmin=0, xmax=80,
+    ymin=0, ymax=1.1,
+    grid=major,
+    grid style={dotted, gray!50}
+]
+\addplot[thick, blue!75!black] table[x=age, y=w] {data/prod_weights_beta.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Beta profile $w(a)$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.61\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.94\textwidth,
+    height=4.8cm,
+    xlabel={$t$},
+    ylabel={$|P_t|$},
+    xmin=0, xmax=500,
+    ymin=0, ymax=1750,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south east,
+    legend style={font=\footnotesize, cells={anchor=west}, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, blue!75!black] table[x=t, y=P] {data/trial8a_prod_prime.dat};
+\addlegendentry{8a: prime}
+\addplot[thick, red!75!black] table[x=t, y=P] {data/trial8b_prod_old.dat};
+\addlegendentry{8b: old}
+\addplot[thick, orange!85!black] table[x=t, y=P] {data/trial8c_prod_young.dat};
+\addlegendentry{8c: young}
+\addplot[thick, teal!75!black] table[x=t, y=P] {data/trial9_prod_weibull.dat};
+\addlegendentry{9: Weibull}
+\end{axis}
+\end{tikzpicture}
+\caption{Trajectories from identical $N_0=600$}
+\end{subfigure}
+\caption{Log-concave productivity weight $w(a)$ and Trials~8a--8c, 9}
+\label{fig:prod_trials}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.7cm,
+    xlabel={$t$},
+    ylabel={$\mathcal{R}_t$},
+    xmin=0, xmax=500,
+    ymin=0, ymax=360,
+    grid=major,
+    grid style={dotted, gray!50}
+]
+\addplot[thick, orange!85!black] table[x=t, y=R] {data/trial8c_prod_young.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{Resource $\mathcal{R}_t$ in Trial~8c}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.88\textwidth,
+    height=4.7cm,
+    xlabel={$t$},
+    ylabel={$\theta_t = Y_t / n_t$},
+    xmin=0, xmax=500,
+    ymin=0.1, ymax=0.65,
+    grid=major,
+    grid style={dotted, gray!50}
+]
+\addplot[thick, blue!75!black] table[x=t, y=theta] {data/trial8c_prod_young.dat};
+\addplot[dashed, red!75!black, domain=0:500] {0.275};
+\node[below right, font=\footnotesize] at (axis cs:290, 0.27) {$c/\alpha$};
+\end{axis}
+\end{tikzpicture}
+\caption{Productive fraction $\theta_t$ in Trial~8c}
+\end{subfigure}
+\caption{Demographic-dividend and ageing-crunch waves in Trial~8c}
+\label{fig:prod_waves}
+\end{figure}
+
+\section{Phase-Space Geometry and Sensitivity Analysis}
+
+Counting all active parameters of the Sections~1--5 model (prior to the Section~7 resource-competition experiment, and excluding initial conditions and runner controls) yields 17 numeric parameters in the baseline $(\mathcal{R}, \mathcal{T})$ system and 22 with both Weibull wear-out and age-weighted productivity enabled. Rescaling $\mathcal{T}$ by $\mathcal{T}_1$ and $\mathcal{R}$ by $\rho_{1/2}$ removes two pure unit choices, leaving 15 baseline (20 extended) irreducible parameters. Although brute-force grid search in 20 dimensions is infeasible, the phase space is highly tractable via exact 1-D root finding for $R_0(n) = 1$, exact eigenvalues of the $(M+3) \times (M+3)$ continuum Jacobian $J$ at equilibrium, and quasi-random global variance decomposition (implemented in \texttt{tools/phase\_scan.py}).
+
+\subsection{Regime-Dependent Local Elasticities}
+
+To test whether the most influential parameters depend on location in phase space, we compute the dimensionless log-elasticities
+\[
+E_p(Q) := \frac{\partial \ln Q}{\partial \ln p} = \frac{p}{Q}\,\frac{\partial Q}{\partial p}
+\]
+for $Q \in \{P^*, P_{\min}, |\lambda_{\max}(J)|\}$ at four distinct operating points: Regime~A (Trial~1 clean baseline), Regime~B (Trial~6 persistent-toxin exponential), Regime~C (Trial~9 age-productive Weibull), and Regime~D (Trial~4 near-Hopf, $|\lambda_{\max}| = 0.9993$). Table~\ref{tab:elasticities} shows that parameter dominance switches dramatically across regimes:
+
+\begin{itemize}
+\item \textbf{Clean baseline (Regime~A):} Because $\mathcal{T}^*$ is clamped at $0$, all toxin parameters have identically zero local elasticity on $P^*$ ($E_p(P^*) = 0$) and act solely on the Allee floor $P_{\min}$ ($E_\beta(P_{\min}) = -1.29$). Carrying capacity is governed by $\phi_{\max}$ ($+1.91$) and the resource group $\alpha / (\delta_{\mathcal{R}} \rho_{1/2})$ ($\pm 1.42$).
+\item \textbf{Persistent-toxin cliff (Regime~B):} As soon as $\mathcal{T}^* > 0$, toxin parameters leap from zero to extreme cliff elasticities ($E_{\delta_{\mathcal{T}}}(P^*) = -22.7$, $E_\beta(P^*) = +22.5$, $E_{K_{\mathcal{T}}}(P^*) = +21.9$, $E_\gamma(P^*) = +8.38$) because per-tick hazard compounds geometrically across the fertile band via $(1 - h^*)^{a+1}$.
+\item \textbf{Age-productive Weibull ridge (Regime~C):} The productivity-margin pair dominates ($E_\alpha = +2.54$, $E_c = -2.27$), followed by $K_{\mathcal{R}}$ ($+1.01$) and $a_{\mathrm{peak}}$ ($-0.73$). Strikingly, $E_\eta(P^*) = +0.009 \approx 0$ because $\eta = 62$ sits directly atop the mortality--productivity ridge ($\partial P^*/\partial \eta = 0$), while $E_\eta(|\lambda_{\max}|) = +0.064$ is the largest destabilising elasticity, pushing the system toward Hopf oscillations as $\eta$ grows.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Regime & Leading $E_p(P^*)$ & Secondary $E_p(P^*)$ & Toxin $E_\beta(P^*)$ & $|\lambda_{\max}(J)|$ \\
+\midrule
+A. Baseline clean ($\mathcal{T}^*=0$) & $\phi_{\max}: +1.91$ & $\alpha, \delta_{\mathcal{R}}^{-1}: +1.42$ & $0.00$ & $0.9687$ \\
+B. Persistent toxin ($\mathcal{T}^*=0.14$) & $\delta_{\mathcal{T}}: -22.70$ & $\beta: +22.50,\; K_{\mathcal{T}}: +21.92$ & $+22.50$ & $0.9885$ \\
+C. Age-prod Weibull ($\mathcal{T}^*=0$) & $\alpha: +2.54$ & $c: -2.27,\; a_{\mathrm{peak}}: -0.73$ & $0.00$ & $0.9772$ \\
+D. Near-Hopf ($k=10$) & $\alpha, \delta_{\mathcal{R}}^{-1}: +1.30$ & $K_{\mathcal{R}}: +1.05,\; k: -0.34$ & $0.00$ & $0.9993$ \\
+\bottomrule
+\end{tabular}
+\caption{Dominant local log-elasticities $E_p(P^*)$ and spectral radius across four regimes}
+\label{tab:elasticities}
+\end{table}
+
+\subsection{Global 14-D Sobol Sensitivity and Phase-Space Geometry}
+
+Running a Saltelli variance-based Sobol analysis over 14 parameters of the extended model ($N_{\mathrm{base}} = 512$, $8192$ evaluations, $44.4\%$ viable) yields Figure~\ref{fig:sobol}. Globally, $\alpha$ ($S_T = 0.629$) and $c$ ($S_T = 0.494$) dominate viability, followed by a broad interactive mid-tier ($a_{\mathrm{peak}}$, $\delta_{\mathcal{R}}$, $s_p$, $\beta$, $\rho_{1/2}$, $\phi_{\max}$, $\delta_{\mathcal{T}}$, $\eta$, $K_{\mathcal{R}}$ at $S_T \in [0.11, 0.19]$). Crucially, $\sum_i S_{1,i}(\text{viable}) = 0.451$ whereas $\sum_i S_{T,i}(\text{viable}) = 2.650$: more than half of the variance in viability arises from multi-parameter interactions rather than additive main effects.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=5.0cm,
+    ybar,
+    bar width=4.2pt,
+    ylabel={Sobol index},
+    ymin=-0.05, ymax=0.72,
+    xtick=data,
+    xticklabels={$\alpha$, $c$, $a_{\mathrm{pk}}$, $\delta_{\mathcal{R}}$, $s_p$, $\beta$, $\rho_{1/2}$, $\phi_{\max}$, $\delta_{\mathcal{T}}$, $\eta$, $K_{\mathcal{R}}$, $k$, $\kappa$, $n_0$},
+    xticklabel style={font=\footnotesize},
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\footnotesize}
+]
+\addplot[fill=blue!55, draw=blue!80!black] table[x=idx, y=S1_viable] {data/phase/sobol_indices.dat};
+\addlegendentry{$S_1$ (main)}
+\addplot[fill=orange!70, draw=orange!85!black] table[x=idx, y=ST_viable] {data/phase/sobol_indices.dat};
+\addlegendentry{$S_T$ (total)}
+\end{axis}
+\end{tikzpicture}
+\caption{Global 14-D Sobol sensitivity indices for population viability}
+\label{fig:sobol}
+\end{figure}
+
+Figure~\ref{fig:phase_slices} maps three 2-D cross-sections ($35 \times 35$ Jacobian grids) showing that the viable/stable region is \emph{not} a closed ellipsoid, but an \textbf{unbounded hyperbolic wedge} bounded below by steep saddle-node extinction walls (grey), creased along $\Sigma \approx 1$ by a razor-thin persistent-toxin cliff ribbon (amber, only $1.9\%$ of Slice~(a)), and sliced along its high-stiffness or early-productivity/long-lifespan flanks by a curved Neimark--Sacker / Hopf oscillation sheet (red, $|\lambda_{\max}(J)| \ge 1$). In particular, Slice~(c) shows that early productivity peaks ($a_{\mathrm{peak}} \lesssim 30$) combined with long post-productive lifespans ($\eta \gtrsim 60$) trigger genuine Hopf limit cycles even at gentle Hill exponent $k = 1$, while low $\eta < a_{\mathrm{peak}}$ produces a diagonal extinction cliff.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.32\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.96\textwidth,
+    height=4.5cm,
+    view={0}{90},
+    xlabel={$\mathcal{M} = \alpha\theta^*(0)/c$},
+    ylabel={$\Sigma = \beta K_{\mathcal{T}}/(\delta_{\mathcal{T}}\mathcal{T}_1)$},
+    colormap name=phasemap,
+    point meta min=0, point meta max=3,
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize}
+]
+\addplot3[surf, shader=flat corner, mesh/rows=35, mesh/cols=35] table[x=x, y=y, z=regime, meta=regime] {data/phase/slice1_M_Sigma.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{$(\mathcal{M}, \Sigma)$ wedge}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.96\textwidth,
+    height=4.5cm,
+    view={0}{90},
+    xlabel={$\delta_{\mathcal{R}}$},
+    ylabel={$k$ (Hill)},
+    colormap name=phasemap,
+    point meta min=0, point meta max=3,
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize}
+]
+\addplot3[surf, shader=flat corner, mesh/rows=35, mesh/cols=35] table[x=x, y=y, z=regime, meta=regime] {data/phase/slice2_deltaR_hill.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{$(\delta_{\mathcal{R}}, k)$ Hopf tongue}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.32\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.96\textwidth,
+    height=4.5cm,
+    view={0}{90},
+    xlabel={$a_{\mathrm{peak}}$},
+    ylabel={$\eta$ (Weibull)},
+    colormap name=phasemap,
+    point meta min=0, point meta max=3,
+    xlabel style={font=\footnotesize},
+    ylabel style={font=\footnotesize},
+    tick label style={font=\scriptsize}
+]
+\addplot3[surf, shader=flat corner, mesh/rows=35, mesh/cols=35] table[x=x, y=y, z=regime, meta=regime] {data/phase/slice3_peak_eta.dat};
+\end{axis}
+\end{tikzpicture}
+\caption{$(a_{\mathrm{peak}}, \eta)$ ridge \& Hopf}
+\end{subfigure}
+\caption{2-D phase slices: extinct (grey), $\mathcal{T}^*>0$ (amber), clean stable (blue), Hopf oscillatory (red)}
+\label{fig:phase_slices}
+\end{figure}
+
+\section{Zero-Sum Cohort Resource-Boost Experiment}
+
+\subsection{Resource-Dependent Survival and Cohort-Tracking Boosts}
+
+To introduce direct survival competition for $\mathcal{R}_t$, we augment step~1 of the tick dynamics with a smooth resource-scarcity hazard driven by each individual's pre-deletion resource slice $\rho_t^{\mathrm{pre}}(a)$:
+\[
+h_{\mathcal{R}}(\rho) = h_{\mathcal{R},\max}\,\frac{\rho_{\mathrm{surv}}^m}{\rho_{\mathrm{surv}}^m + \rho^m}
+\]
+combined multiplicatively with toxin and Weibull survival so that $q(a, \mathcal{T}_t, \rho) = (1 - h(\mathcal{T}_t))(1 - h_{\mathcal{R}}(\rho))\,q_{\mathrm{age}}(a)$. Increasing $\rho$ strictly improves survival probability at every age without ever guaranteeing it. On a scaled interior baseline (\texttt{typical\_comp}: $K_{\mathcal{R}} = 7000$, $n_0 = 350$, $K_{\mathcal{T}} = 3500$, $\beta = 1.15 \times 10^{-4}$, $\alpha = 0.40$, $c = 0.11$, $\kappa = 3.5$, $\eta = 62$, $a_{\mathrm{peak}} = 38$, $s_p = 6$, $h_{\mathcal{R},\max} = 0.20$, $\rho_{\mathrm{surv}} = 0.04$, $m = 2$, $\sigma = 2$, $600$ ticks), the population settles cleanly from $N_0 = 4200$ onto $P^* = 7706.6$ ($\mathcal{R}^* = 1679.6$, $\mathcal{T}^* = 0$, $P_{\min} = 974.1$, equilibrium scarcity hazard $h_{\mathcal{R}}^* \approx 0.0071$/tick; changing $\sigma = 2 \to 3$ shifts smoothly to $P^* = 6491.4$, $\mathcal{R}^* = 2207.6$, $h_{\mathcal{R}}^* \approx 0.0030$/tick).
+
+Starting at $t_{\mathrm{start}} = 200$ (after equilibrium is established), we introduce an age-cohort allocation experiment that remains $G$-equivariant (since selection acts strictly on ages) and affects survival only: every $\kappa_{\mathrm{cad}}$ ticks, a random initial age $a_0$ is drawn uniformly from $\{a_{\min}, \dots, a_{\max}\}$ (with $a_{\min} = 5$, $a_{\max} = M - \gamma_{\mathrm{dur}} - 1 = 74$), creating an active boost token that follows that exact cohort as it ages over the next $\gamma_{\mathrm{dur}} = 5$ ticks ($a_0, a_0 + 1, \dots, a_0 + \gamma_{\mathrm{dur}} - 1$). Let $m_t(a) \in \mathbb{N}_0$ be the number of active tokens on cohort~$a$ at tick~$t$. Each individual of age~$a$ receives relative weight $u_t(a) = 1 + \lambda\, m_t(a)$ ($\lambda > 0$), giving exact zero-sum shares drawn from $\mathcal{R}_t$:
+\[
+\rho_t^{\mathrm{pre}}(a) = u_t(a)\,\frac{\mathcal{R}_t}{D_t}
+\qquad\text{where}\qquad
+D_t = \sum_{a=0}^{M} u_t(a)\, x_{t,a} + n_0 = |P_t| + \lambda b_t + n_0
+\]
+with $b_t := \sum_{a=0}^{M-1} m_t(a) x_{t,a}$ denoting the effective boosted headcount. The fraction of the shared pool diverted away from the unboosted majority is
+\[
+f_{\mathrm{div}} := \frac{\lambda b_t}{|P_t| + \lambda b_t + n_0}
+\]
+
+\begin{proposition}[Jensen inequality penalty and famine inflection]
+For $m = 2$, the second derivative of $h_{\mathcal{R}}(\rho)$ satisfies
+\[
+h_{\mathcal{R}}''(\rho) = 2 h_{\mathcal{R},\max}\,\rho_{\mathrm{surv}}^2\,\frac{3\rho^2 - \rho_{\mathrm{surv}}^2}{(\rho_{\mathrm{surv}}^2 + \rho^2)^3}
+\]
+Hence $h_{\mathcal{R}}$ is strictly \emph{convex} whenever $\rho > \rho_{\mathrm{surv}} / \sqrt{3}$ and strictly \emph{concave} whenever $\rho < \rho_{\mathrm{surv}} / \sqrt{3}$. In any well-provisioned regime ($\rho > \rho_{\mathrm{surv}}/\sqrt{3}$; here $\rho^{\mathrm{pre},*} \approx 0.209 \gg 0.023$), zero-sum redistribution strictly increases average mortality by Jensen's inequality: $\mathbb{E}[h_{\mathcal{R}}(\rho_t(p))] > h_{\mathcal{R}}(\mathbb{E}[\rho_t(p)])$.
+\end{proposition}
+
+\subsection{Intensity Sweep and Controlled Ablation}
+
+Sweeping $\lambda \in \{0, 2, 5, 10, 20, 40, 80\}$ at $\kappa_{\mathrm{cad}} = 1$, $\gamma_{\mathrm{dur}} = 5$ confirms a monotonic contraction that culminates in catastrophe (Figure~\ref{fig:boost_traj}): $\lambda = 20$ contracts $|P_t|$ by $-28.7\%$ ($5477 \pm 141$) while doubling variance and tilting the age profile younger ($\theta_t: 0.483 \to 0.456$); $\lambda = 40$ halves the population ($-52.1\%$); and $\lambda = 80$ drives $|P_t|$ below the Allee floor $P_{\min} \approx 974$, waking the toxin field ($\mathcal{T}_t \uparrow 1$) and extinguishing the population at $t = 377$ despite a brief initial resource spike caused by falling consumption $-c n_t$.
+
+To separate the roles of \textbf{randomness}, \textbf{cadence $\kappa_{\mathrm{cad}}$}, and \textbf{eligibility window $[a_{\min}, a_{\max}]$}, we ran a 5-seed controlled ablation (110 runs of 600 ticks via \texttt{tools/boost\_ablation.py}; Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_master}):
+
+\begin{itemize}
+\item \textbf{Randomness is not the driver:} Replacing uniform random picks with deterministic rotating picks produces virtually identical contraction at $\lambda = 20$ ($-28.2\%$ vs.\ $-29.5\%$) and collapses $5/5$ runs at $\lambda = 80$ (vs.\ $4/5$ random). Randomness only inflates temporal variance ($\pm 123$ vs.\ $\pm 41$ for a fixed cohort).
+\item \textbf{Cadence $\kappa_{\mathrm{cad}}$ acts via overlapping count $\gamma_{\mathrm{dur}} / \kappa_{\mathrm{cad}}$:} At fixed $\lambda = 80$, increasing $\kappa_{\mathrm{cad}}$ from $1 \to 5$ cuts simultaneous cohorts from $5 \to 1$ and rescues the population ($-96.7\% \to -24.4\%$). At \emph{matched} total budget $\lambda (\gamma_{\mathrm{dur}} / \kappa_{\mathrm{cad}}) = 100$, $(\kappa_{\mathrm{cad}}, \lambda) = (1, 20)$, $(2, 40)$, and $(5, 100)$ produce nearly identical mean contractions ($-29.5\%$, $-29.3\%$, $-31.0\%$), with higher $\kappa_{\mathrm{cad}}$ merely tripling volatility ($\pm 123 \to \pm 342$).
+\item \textbf{Eligibility age acts via cohort size $x_a$:} At fixed $\lambda = 20$, boosting young cohorts $[5, 20]$ ($x_a \approx 155$) causes $-49.5\%$ contraction ($f_{\mathrm{div}} = 67.9\%$), whereas boosting smaller elderly cohorts $[55, 74]$ ($x_a \approx 33$) causes only $-10.6\%$ ($f_{\mathrm{div}} = 26.5\%$). Once $\lambda$ is scaled to match diverted share ($f_{\mathrm{div}} \approx 50\%$), young ($-31.2\%$), prime ($-28.1\%$), and elderly ($-24.6\%$) windows all produce nearly the same loss.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Ablation case (5-seed mean, $P_{\mathrm{ctrl}} = 7711$) & Tail-100 $|P_t|$ & $\Delta$ vs.\ ctrl & $f_{\mathrm{div}}$ & $\mathcal{T}_{\mathrm{final}}$ & Extinct \\
+\midrule
+Random $\mathrm{Unif}[5,74]$, $\kappa_{\mathrm{cad}}=1, \lambda=20$ & $5436 \pm 123$ & $-29.5\%$ & $52.0\%$ & $0.000$ & $0/5$ \\
+Deterministic rotating, $\kappa_{\mathrm{cad}}=1, \lambda=20$ & $5535 \pm 69$ & $-28.2\%$ & $52.4\%$ & $0.000$ & $0/5$ \\
+Deterministic fixed age 39, $\kappa_{\mathrm{cad}}=1, \lambda=20$ & $5538 \pm 41$ & $-28.2\%$ & $52.2\%$ & $0.000$ & $0/5$ \\
+Random $\mathrm{Unif}[5,74]$, $\kappa_{\mathrm{cad}}=1, \lambda=80$ & $252 \pm 20$ & $-96.7\%$ & $75.5\%$ & $0.807$ & $4/5$ \\
+Deterministic rotating, $\kappa_{\mathrm{cad}}=1, \lambda=80$ & $0 \pm 0$ & $-100.0\%$ & $75.8\%$ & $1.000$ & $5/5$ \\
+Matched budget: $\kappa_{\mathrm{cad}}=5, \lambda=100$ & $5318 \pm 342$ & $-31.0\%$ & $46.2\%$ & $0.000$ & $0/5$ \\
+Young $[5,20]$, $\lambda=20$ vs.\ matched $\lambda=12.5$ & $3898$ / $5306$ & $-49.5\%$ / $-31.2\%$ & $67.9\%$ / $56.6\%$ & $0.000$ & $0/5$ \\
+Prime $[25,45]$, $\lambda=20$ vs.\ matched $\lambda=17.5$ & $5258$ / $5546$ & $-31.8\%$ / $-28.1\%$ & $55.6\%$ / $52.7\%$ & $0.000$ & $0/5$ \\
+Elders $[55,74]$, $\lambda=20$ vs.\ matched $\lambda=58.0$ & $6894$ / $5812$ & $-10.6\%$ / $-24.6\%$ & $26.5\%$ / $46.9\%$ & $0.000$ & $0/5$ \\
+\bottomrule
+\end{tabular}
+\caption{Selected 5-seed ablation outcomes from \texttt{tools/boost\_ablation.py}}
+\label{tab:ablation}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.78\textwidth,
+    height=5.2cm,
+    xlabel={Mean diverted resource share $f_{\mathrm{div}}$ (\%)},
+    ylabel={$\Delta |P|$ vs.\ control (\%)},
+    xmin=0, xmax=82,
+    ymin=-106, ymax=6,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south west,
+    legend style={font=\footnotesize, cells={anchor=west}}
+]
+\addplot[only marks, mark=*, mark size=2.4pt, blue!75!black] table[x=div_pct, y=delta_pct] {data/ablation_cadence.dat};
+\addlegendentry{Cadence $\kappa_{\mathrm{cad}}$}
+\addplot[only marks, mark=square*, mark size=2.4pt, red!75!black] table[x=div_pct, y=delta_pct] {data/ablation_randomness.dat};
+\addlegendentry{Random vs.\ determ.}
+\addplot[only marks, mark=triangle*, mark size=2.8pt, teal!75!black] table[x=div_pct, y=delta_pct] {data/ablation_age_window.dat};
+\addlegendentry{Age window $[a_{\min}, a_{\max}]$}
+\end{axis}
+\end{tikzpicture}
+\caption{Collapse of all 22 ablation cases onto a single master curve in $f_{\mathrm{div}}$}
+\label{fig:ablation_master}
+\end{figure}
+
+Figure~\ref{fig:ablation_master} confirms that across all 22 ablation cases, population loss collapses onto a single concave curve in $f_{\mathrm{div}}$—confirming that the magnitude of zero-sum resource diversion, amplified by convexity of $h_{\mathcal{R}}(\rho)$ and the toxin Allee floor near $f_{\mathrm{div}} \approx 75\%$, accounts for virtually the entire effect.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=3.5cm,
+    xlabel={$t$},
+    ylabel={$|P_t|$},
+    xmin=0, xmax=600,
+    ymin=0, ymax=8500,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, dashed, black] table[x=t, y=P] {data/exp_boost_L0.dat};
+\addlegendentry{$\lambda=0$}
+\addplot[thick, blue!75!black] table[x=t, y=P] {data/exp_boost_L20.dat};
+\addlegendentry{$\lambda=20$}
+\addplot[thick, red!75!black] table[x=t, y=P] {data/exp_boost_L80.dat};
+\addlegendentry{$\lambda=80$}
+\addplot[dashdotted, orange!80!black, thick] coordinates {(200,0) (200,8500)};
+\end{axis}
+\end{tikzpicture}
+\caption{Population $|P_t|$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=3.5cm,
+    xlabel={$t$},
+    ylabel={$\mathcal{R}_t$},
+    xmin=0, xmax=600,
+    ymin=0, ymax=2100,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, dashed, black] table[x=t, y=R] {data/exp_boost_L0.dat};
+\addlegendentry{$\lambda=0$}
+\addplot[thick, blue!75!black] table[x=t, y=R] {data/exp_boost_L20.dat};
+\addlegendentry{$\lambda=20$}
+\addplot[thick, red!75!black] table[x=t, y=R] {data/exp_boost_L80.dat};
+\addlegendentry{$\lambda=80$}
+\addplot[dashdotted, orange!80!black, thick] coordinates {(200,0) (200,2100)};
+\end{axis}
+\end{tikzpicture}
+\caption{Resource $\mathcal{R}_t$}
+\end{subfigure}
+\caption{Control ($\lambda=0$) versus cohort resource boosts ($\lambda=20, 80$) switching on at $t=200$}
+\label{fig:boost_traj}
+\end{figure}
+
+\subsection{Convex Abundance vs.\ Concave Threshold Baselines}
+
+A natural question is whether zero-sum boosting is inherently harmful across the entire phase space, or whether \texttt{PopulaModelNice} was simply chosen in a boost-averse region. For general Hill exponent $m > 1$ in $h_{\mathcal{R}}(\rho) = h_{\mathcal{R},\max}\,\rho_{\mathrm{surv}}^m / (\rho_{\mathrm{surv}}^m + \rho^m)$, the inflection point separating concave ($h_{\mathcal{R}}'' < 0$) from convex ($h_{\mathcal{R}}'' > 0$) curvature sits at
+\[
+u_{\mathrm{infl}} := \left(\frac{m - 1}{m + 1}\right)^{1/m}
+\]
+where $u := \rho / \rho_{\mathrm{surv}}$. On \texttt{PopulaModelNice} ($m = 2$, $u_{\mathrm{infl}} = 0.577$), the equilibrium sits deep in the convex tail at $u^* = 5.21$ ($h_{\mathcal{R}}^* \approx 0.0071$). Scanning all target starting ages $a_0 \in [0, 75]$ and $\lambda \in [0.01, 20]$ in exact continuum mode (\texttt{tools/boost\_opt\_scan.py}) confirms that first-order Fisher reproductive/productive value can beat the $\mathcal{O}(\lambda^2)$ Jensen penalty only by a noise-invisible $+0.002\%$ under uniform random selection ($\lambda = 0.05$) and at most $+0.33\%$ ($+25$ individuals at $a_0 = 18$, $\lambda = 0.25$) under omniscient targeting; for every $\lambda \ge 1.0$, no age cohort beats baseline.
+
+By contrast, modifying only the survival step to a steeper subsistence threshold (\texttt{threshold} preset: $h_{\mathcal{R},\max} = 0.045$, $\rho_{\mathrm{surv}} = 0.30$, $m = 6$, $\phi_{\max} = 0.45$, keeping all other parameters identical) yields a completely stable, zero-toxin equilibrium ($P^* = 3355.7$, $\mathcal{R}^* = 1027.7$, $\mathcal{T}^* = 0$) situated just below the inflection point ($u^* = 0.924 < u_{\mathrm{infl}} = 0.945$). On this concave flank, Jensen's inequality runs in reverse for moderate boosts (Table~\ref{tab:convex_concave} and Figure~\ref{fig:opt_compare}):
+\begin{itemize}
+\item Even blind uniform random cohort boosting on $[5, 74]$ strictly expands the population through $\lambda = 0.50$, peaking at $+1.23\%$ ($+41.4$ individuals, $\mathcal{R}^*: 1027.7 \to 1039.2$) at $\lambda = 0.25$.
+\item Targeted boosting on young productive adults ($a_0 = 22$, cohort $[22..26]$) achieves a substantial $+9.06\%$ expansion ($+304$ individuals, $P^*: 3355.7 \to 3659.8$, $\mathcal{R}^*: 1027.7 \to 1111.9$) at $\lambda = 0.50$, with $31$ distinct ages ($[11..41]$) beating baseline and $+6.12\%$ still achieved at $\lambda = 1.00$.
+\item Nevertheless, excessive diversion ($\lambda \gg 1$) overshoots the flat survival tail and re-triggers the exact same catastrophe cliff: uniform random boosting at $\lambda = 10$ collapses the population to $\emptyset$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Policy ($\gamma_{\mathrm{dur}} = 5, \kappa_{\mathrm{cad}} = 1$) & \texttt{Nice} (convex, $u^*=5.21$) & \texttt{Threshold} (concave, $u^*=0.924$) \\
+\midrule
+Uniform random $[5, 74]$, $\lambda = 0.25$ & $-0.07\%$ {\scriptsize(peak $+0.002\%$ at $0.05$)} & $+1.23\%$ ($+41.4$) \\
+Uniform random $[5, 74]$, $\lambda = 0.50$ & $-0.28\%$ & $+0.91\%$ ($+30.5$) \\
+Optimal target $a_0$, $\lambda = 0.25$ & $+0.33\%$ ($a_0 = 18$) & $+6.59\%$ ($+221$, $a_0 = 22$) \\
+Optimal target $a_0$, $\lambda = 0.50$ & $+0.28\%$ ($a_0 = 18$) & $+9.06\%$ ($+304$, $a_0 = 22$) \\
+Optimal target $a_0$, $\lambda = 1.00$ & $-0.22\%$ {\scriptsize(0 ages beat base)} & $+6.12\%$ ($+205$, 20 ages) \\
+Uniform random $[5, 74]$, $\lambda = 10.0$ & $-13.95\%$ & $-100.0\%$ {\scriptsize(extinction)} \\
+\bottomrule
+\end{tabular}
+\caption{Convex abundance (\texttt{Nice}) versus concave subsistence (\texttt{Threshold}) boost responses}
+\label{tab:convex_concave}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.7cm,
+    xlabel={Boost weight $\lambda$},
+    ylabel={$\Delta P^*$ vs.\ baseline (\%)},
+    xmin=0, xmax=5.2,
+    ymin=-42, ymax=4,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, blue!75!black, mark=*, mark size=1.6pt] table[x=lam, y=delta_pct] {data/opt_nice_rand.dat};
+\addlegendentry{Nice (convex)}
+\addplot[thick, teal!75!black, mark=square*, mark size=1.6pt] table[x=lam, y=delta_pct] {data/opt_threshold_rand.dat};
+\addlegendentry{Threshold (concave)}
+\addplot[dashed, gray!80!black, domain=0:5.2] {0};
+\end{axis}
+\end{tikzpicture}
+\caption{Uniform random $[5, 74]$ vs.\ $\lambda$}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=4.7cm,
+    xlabel={Target cohort start age $a_0$},
+    ylabel={$\Delta P^*$ vs.\ baseline (\%)},
+    xmin=0, xmax=75,
+    ymin=-28, ymax=11,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south east,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, blue!75!black] table[x=a0, y=delta_pct] {data/opt_nice_by_age.dat};
+\addlegendentry{Nice ($\lambda=0.25$)}
+\addplot[thick, teal!75!black] table[x=a0, y=delta_pct] {data/opt_threshold_by_age.dat};
+\addlegendentry{Threshold ($\lambda=0.50$)}
+\addplot[dashed, gray!80!black, domain=0:75] {0};
+\end{axis}
+\end{tikzpicture}
+\caption{Targeted $[a_0..a_0+4]$ at peak $\lambda$}
+\end{subfigure}
+\caption{Exact continuum boost response on convex (\texttt{Nice}) versus concave (\texttt{Threshold}) baselines}
+\label{fig:opt_compare}
+\end{figure}
+
+\subsection{Accompanying Animations and Reproducibility}
+
+Two matched trios of 600-tick animations accompany this report (all sharing $\sigma = 2$, $M = 80$, Weibull $\kappa = 3.5, \eta = 62$, Beta $w(a)$ peaking at $38$, $c = 0.11$, and seed~$77$):
+
+\medskip
+\noindent\textbf{Convex abundance trio (\texttt{typical\_comp}, $u^* = 5.21$):}
+\begin{itemize}
+\item \href{run:PopulaModelNice.mp4}{\texttt{PopulaModelNice.mp4}} --- standalone 600-tick nice-region baseline ($\lambda = 0$, settling onto $P^* = 7706.6$, $\mathcal{R}^* = 1679.6$, $\mathcal{T}^* = 0$);
+\item \href{run:PopulaModel_compare_boost20.mp4}{\texttt{PopulaModel\_compare\_boost20.mp4}} --- live opacity-overlaid control versus $\lambda = 20$ random cohort boost ($t \ge 200$, $-28.7\%$ contraction);
+\item \href{run:PopulaModel_compare_boost80.mp4}{\texttt{PopulaModel\_compare\_boost80.mp4}} --- live opacity-overlaid control versus $\lambda = 80$ random cohort boost (Allee crossing and toxin collapse at $t = 377$).
+\end{itemize}
+
+\noindent\textbf{Concave threshold trio (\texttt{threshold}, $u^* = 0.924$):}
+\begin{itemize}
+\item \href{run:PopulaModelThreshold.mp4}{\texttt{PopulaModelThreshold.mp4}} --- standalone 600-tick concave-threshold baseline ($\lambda = 0$, $P^* = 3355.7$, $\mathcal{R}^* = 1027.7$, $\mathcal{T}^* = 0$);
+\item \href{run:PopulaModelThreshold_compare_gain.mp4}{\texttt{PopulaModelThreshold\_compare\_gain.mp4}} --- live opacity-overlaid control versus targeted $\lambda = 0.50$ boost on $[22..26]$ ($t \ge 200$, $+9\%$ expansion above baseline);
+\item \href{run:PopulaModelThreshold_compare_collapse.mp4}{\texttt{PopulaModelThreshold\_compare\_collapse.mp4}} --- live opacity-overlaid control versus excessive $\lambda = 10$ random cohort boost (overshoot and collapse to $\emptyset$).
+\end{itemize}
+
+All numerical data, figures, and animations are reproduced by the CLI scripts under \texttt{tools/} (\texttt{pop\_sim.py}, \texttt{phase\_scan.py}, \texttt{boost\_ablation.py}, \texttt{boost\_opt\_scan.py}, and \texttt{pop\_video.py}) alongside the formal specification \texttt{props.md}.
+
+\section{Conclusion: Towards Realistic Abstraction}
+
+\subsection{Positioning Within Population Modelling}
+
+Measured against applied forecasting frameworks—national demographic microsimulations, spatially explicit ecological models, or empirical epidemiological pipelines—the present model is intentionally sparse. That sparsity is structural rather than accidental. Because we assume neither terrestrial geography, nor biological kinship networks, nor exogenous environmental shocks—treating individuals simply as abstract elements of an ambient $G$-set $X$ whose "age" is nothing more than an entropic clock counter—the resulting system sits squarely in the tradition of theoretical mathematical population dynamics (alongside Leslie matrices, McKendrick--von Foerster equations, and Nicholson delay models). Within that minimal footprint, it already supports Allee bistability, Hopf cohort waves, age-pyramid tipping points, the mortality--productivity paradox, and convex/concave Jensen phase flips, all while remaining analytically tractable via 1-D equilibrium curves and $(M+3)\times(M+3)$ Jacobians.
+
+\subsection{Autonomous Schmitt-Trigger Hysteresis (Zero Volition)}
+
+One remaining artefact of Section~7 was initiating the cohort boost at an arbitrary clock tick ($t = 200$). To keep the system genuinely self-contained—requiring neither an external clock switch nor any "consciousness" or foresight of impending collapse—the boost can instead be coupled mechanically to $\mathcal{R}_t$ via a 1-bit \textbf{Schmitt trigger} (hysteresis switch) $I_t \in \{0, 1\}$ with thresholds $\mathcal{R}_{\mathrm{lo}} < \mathcal{R}_{\mathrm{hi}}$:
+\[
+I_{t+1} = \begin{cases}
+1 & \text{if } \mathcal{R}_t \ge \mathcal{R}_{\mathrm{hi}} \\
+0 & \text{if } \mathcal{R}_t \le \mathcal{R}_{\mathrm{lo}} \\
+I_t & \text{if } \mathcal{R}_{\mathrm{lo}} < \mathcal{R}_t < \mathcal{R}_{\mathrm{hi}}
+\end{cases}
+\]
+Launching cohort boosts only while $I_t = 1$ acts like an unconscious physical overflow spillway: surplus $\mathcal{R}_t \ge \mathcal{R}_{\mathrm{hi}}$ spills into cohort boosts, and depletion below $\mathcal{R}_{\mathrm{lo}}$ mechanically shuts the spillway dry until $P$-activity refills $\mathcal{R}_t$. Because $I_t$ reads only the $G$-invariant scalar $\mathcal{R}_t$, the extended dynamics remain strictly $G$-equivariant.
+
+Testing this autonomous switch on the previously fatal $\lambda = 80$ regime of \texttt{PopulaModelNice} ($\mathcal{R}_{\mathrm{hi}} = 1600$, implemented via \texttt{--boost-R-hi} and \texttt{--boost-R-lo} in \texttt{tools/pop\_sim.py}) exposes three generic behaviours (Figure~\ref{fig:schmitt}):
+\begin{enumerate}
+\item \textbf{Mechanical circuit-breaker cycles ($\mathcal{R}_{\mathrm{lo}} = 1200$):} Each time $\mathcal{R}_t$ climbs to $1600$, boosts switch on and drive $|P_t|$ and $\mathcal{R}_t$ down; crossing $\mathcal{R}_{\mathrm{lo}} = 1200$ cuts the spillway before $|P_t|$ enters the Allee basin, converting fatal collapse into a self-sustaining boom--bust relaxation oscillation ($3404 \pm 839$, $\mathcal{T}_t = 0$ throughout).
+\item \textbf{Delayed-inertia collapse ($\mathcal{R}_{\mathrm{lo}} = 620$):} Even when $\mathcal{R}_{\mathrm{lo}} = 620$ sits strictly \emph{above} the static Allee equilibrium $\mathcal{R}_{\min} = 587.6$, in-flight $\gamma$-tick tokens and age-pyramid lag carry $|P_t|$ across $P_{\min} = 974$, waking $\mathcal{T}_t \uparrow 1$ and causing extinction at $t = 588$.
+\item \textbf{Blind-spot lock-in (moderate $\lambda$):} Whenever a boost contracts $|P_t|$ while leaving $\mathcal{R}_t$ elevated (as at $\lambda = 20$ on \texttt{PopulaModelNice}, where $\mathcal{R}_t \approx 1718 > \mathcal{R}^*$), an $\mathcal{R}$-only trigger never falls to $\mathcal{R}_{\mathrm{lo}}$ and latches permanently ON.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=3.5cm,
+    xlabel={$t$},
+    ylabel={$|P_t|$},
+    xmin=0, xmax=600,
+    ymin=0, ymax=8500,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=north east,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, blue!75!black] table[x=t, y=P] {data/schmitt_cycle.dat};
+\addlegendentry{$\mathcal{R}_{\mathrm{lo}}=1200$}
+\addplot[thick, red!75!black] table[x=t, y=P] {data/schmitt_collapse.dat};
+\addlegendentry{$\mathcal{R}_{\mathrm{lo}}=620$}
+\addplot[dashed, gray!80!black, domain=0:600] {974.1};
+\end{axis}
+\end{tikzpicture}
+\caption{Population $|P_t|$ (dashed: $P_{\min}$)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.90\textwidth,
+    height=3.5cm,
+    xlabel={$t$},
+    ylabel={$\mathcal{R}_t$},
+    xmin=0, xmax=600,
+    ymin=0, ymax=2100,
+    grid=major,
+    grid style={dotted, gray!50},
+    legend pos=south west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1}
+]
+\addplot[thick, blue!75!black] table[x=t, y=R] {data/schmitt_cycle.dat};
+\addlegendentry{$\mathcal{R}_{\mathrm{lo}}=1200$}
+\addplot[thick, red!75!black] table[x=t, y=R] {data/schmitt_collapse.dat};
+\addlegendentry{$\mathcal{R}_{\mathrm{lo}}=620$}
+\addplot[dashed, orange!80!black, domain=0:600] {1600};
+\addplot[dotted, blue!60!black, domain=0:600] {1200};
+\addplot[dotted, red!60!black, domain=0:600] {620};
+\end{axis}
+\end{tikzpicture}
+\caption{Resource $\mathcal{R}_t$ with $\mathcal{R}_{\mathrm{hi}}=1600$}
+\end{subfigure}
+\caption{Autonomous Schmitt-trigger hysteresis on \texttt{PopulaModelNice} ($\lambda = 80$, $\mathcal{R}_{\mathrm{hi}} = 1600$)}
+\label{fig:schmitt}
+\end{figure}
+
+Taken together, the framework demonstrates how far purely abstract, non-biological assumptions—finite sets, entropic clocks, pairwise-disjoint $\sigma$-matchings, $G$-invariant scalar fields, and 1-bit mechanical hysteresis—can go in reproducing rich, self-regulating, and occasionally catastrophic population dynamics without importing biological, geographical, or volitional machinery.
+
+\end{document}
