@@ -6,7 +6,7 @@ Complete command-line reference and example invocations for all five scripts in 
 
 ## 1. `tools/pop_sim.py` — Core Population Simulator
 
-Pure-stdlib Python 3 simulator implementing the discrete-time $(P_t, A_t, \mathcal{R}_t, \mathcal{T}_t)$ dynamics, analytical $R_0(n) = 1$ equilibrium root finder, optional $\mathbb{Z}_2$-orbit compatibility, Weibull wear-out, resource-scarcity survival, log-concave age-weighted productivity, cohort resource boosts, and autonomous Schmitt-trigger hysteresis.
+Pure-stdlib Python 3 simulator implementing the discrete-time $`(P_t, A_t, \mathcal{R}_t, \mathcal{T}_t)`$ dynamics, analytical $`R_0(n) = 1`$ equilibrium root finder, optional $`\mathbb{Z}_2`$-orbit compatibility, Weibull wear-out, resource-scarcity survival, log-concave age-weighted productivity, cohort resource boosts, and autonomous Schmitt-trigger hysteresis.
 
 ### CLI Arguments
 
@@ -14,71 +14,71 @@ Pure-stdlib Python 3 simulator implementing the discrete-time $(P_t, A_t, \mathc
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--M` | `int` | `80` | Maximum integer age $M$; age domain is $\{0, 1, \dots, M\}$ |
-| `--mu1` | `int` | `15` | Lower fertile band bound $\mu_1$ |
-| `--mu2` | `int` | `45` | Upper fertile band bound $\mu_2$ (band width $W = \mu_2 - \mu_1 + 1$) |
-| `--sigma` | `int` | `2` | Mating tuple arity $\sigma$ for pairwise-disjoint $\sigma$-matchings |
-| `--z2-compat` | `flag` | `False` | Enable free $\mathbb{Z}_2$-orbit cross-type mating compatibility (requires `--sigma 2`) |
+| `--M` | `int` | `80` | Maximum integer age $`M`$; age domain is $`\{0, 1, \dots, M\}`$ |
+| `--mu1` | `int` | `15` | Lower fertile band bound $`\mu_1`$ |
+| `--mu2` | `int` | `45` | Upper fertile band bound $`\mu_2`$ (band width $`W = \mu_2 - \mu_1 + 1`$) |
+| `--sigma` | `int` | `2` | Mating tuple arity $`\sigma`$ for pairwise-disjoint $`\sigma`$-matchings |
+| `--z2-compat` | `flag` | `False` | Enable free $`\mathbb{Z}_2`$-orbit cross-type mating compatibility (requires `--sigma 2`) |
 
 #### Generative Response & Dilution
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--phi-max` | `float` | `0.25` | Maximum generative proportion $\phi_{\max} \in [0, 1]$ |
-| `--rho-half` | `float` | `1.0` | Half-saturation per-capita resource share $\rho_{1/2}$ |
-| `--phi-hill` | `float` | `1.0` | Hill exponent $k$ in $\phi(\rho) = \phi_{\max}\,\rho^k / (\rho_{1/2}^k + \rho^k)$ |
-| `--n0` | `float` | `50.0` | Ambient background dilution constant $n_0 > 0$ in $\rho_t = \mathcal{R}_t / (n_t + n_0)$ |
+| `--phi-max` | `float` | `0.25` | Maximum generative proportion $`\phi_{\max} \in [0, 1]`$ |
+| `--rho-half` | `float` | `1.0` | Half-saturation per-capita resource share $`\rho_{1/2}`$ |
+| `--phi-hill` | `float` | `1.0` | Hill exponent $`k`$ in $`\phi(\rho) = \phi_{\max}\,\rho^k / (\rho_{1/2}^k + \rho^k)`$ |
+| `--n0` | `float` | `50.0` | Ambient background dilution constant $`n_0 > 0`$ in $`\rho_t = \mathcal{R}_t / (n_t + n_0)`$ |
 
-#### Resource Field ($\mathcal{R}_t$) & Age-Weighted Productivity
-
-| Flag | Type | Default | Description |
-|---|---|---|---|
-| `--R0` | `float` | `0.0` | Resource floor $\mathcal{R}_0 \ge 0$ |
-| `--delta-R` | `float` | `0.10` | Resource relaxation rate $\delta_{\mathcal{R}} \in (0, 1]$ |
-| `--alpha` | `float` | `0.15` | Resource re-creation slope $\alpha$ in $r(Y) = \alpha Y / (1 + Y / K_{\mathcal{R}})$ |
-| `--K-R` | `float` | `300.0` | Resource re-creation saturation scale $K_{\mathcal{R}}$ |
-| `--prod-profile` | `choice` | `flat` | Cohort productivity profile $w(a)$: `flat`, `beta` (log-concave), or `gauss` |
-| `--prod-peak` | `float` | `38.0` | Peak productivity age $a_{\mathrm{peak}}$ for `beta` / `gauss` |
-| `--prod-sharpness` | `float` | `6.0` | Sharpness $p + q$ (`beta`) or width $\sigma_w$ (`gauss`) |
-| `--consume-c` | `float` | `0.0` | Per-capita linear resource consumption rate $c \ge 0$ in $-c\,n_t$ |
-
-#### Toxin Field ($\mathcal{T}_t$), Weibull Wear-Out & Scarcity Survival
+#### Resource Field ($`\mathcal{R}_t`$) & Age-Weighted Productivity
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--T1` | `float` | `1.0` | Lethal toxin ceiling $\mathcal{T}_1 > 0$ (where $h(\mathcal{T}_1) = 1$) |
-| `--delta-T` | `float` | `0.10` | Toxin ambient drift rate $\delta_{\mathcal{T}} \in (0, 1]$ |
-| `--beta` | `float` | `0.0008` | Toxin scrubbing slope $\beta$ in $s(n) = \beta n / (1 + n / K_{\mathcal{T}})$ |
-| `--K-T` | `float` | `500.0` | Toxin scrubbing saturation scale $K_{\mathcal{T}}$ |
-| `--h-gamma` | `float` | `2.0` | Toxin hazard exponent $\gamma$ in $h(\mathcal{T}) = (\mathcal{T}/\mathcal{T}_1)^\gamma$ |
-| `--h-R-max` | `float` | `0.0` | Maximum resource-scarcity hazard $h_{\mathcal{R}}(0)$ (`0.0` disables scarcity mortality) |
-| `--rho-surv` | `float` | `0.05` | Half-saturation resource share $\rho_{\mathrm{surv}}$ for survival |
-| `--h-R-hill` | `float` | `2.0` | Hill exponent $m$ in $h_{\mathcal{R}}(\rho) = h_{\mathcal{R},\max}\,\rho_{\mathrm{surv}}^m / (\rho_{\mathrm{surv}}^m + \rho^m)$ |
-| `--weibull-kappa` | `float` | `0.0` | Optional discrete Weibull wear-out shape $\kappa > 0$ (`0.0` disables wear-out) |
-| `--weibull-eta` | `float` | `62.0` | Weibull wear-out scale $\eta > 0$ |
+| `--R0` | `float` | `0.0` | Resource floor $`\mathcal{R}_0 \ge 0`$ |
+| `--delta-R` | `float` | `0.10` | Resource relaxation rate $`\delta_{\mathcal{R}} \in (0, 1]`$ |
+| `--alpha` | `float` | `0.15` | Resource re-creation slope $`\alpha`$ in $`r(Y) = \alpha Y / (1 + Y / K_{\mathcal{R}})`$ |
+| `--K-R` | `float` | `300.0` | Resource re-creation saturation scale $`K_{\mathcal{R}}`$ |
+| `--prod-profile` | `choice` | `flat` | Cohort productivity profile $`w(a)`$: `flat`, `beta` (log-concave), or `gauss` |
+| `--prod-peak` | `float` | `38.0` | Peak productivity age $`a_{\mathrm{peak}}`$ for `beta` / `gauss` |
+| `--prod-sharpness` | `float` | `6.0` | Sharpness $`p + q`$ (`beta`) or width $`\sigma_w`$ (`gauss`) |
+| `--consume-c` | `float` | `0.0` | Per-capita linear resource consumption rate $`c \ge 0`$ in $`-c\,n_t`$ |
+
+#### Toxin Field ($`\mathcal{T}_t`$), Weibull Wear-Out & Scarcity Survival
+
+| Flag | Type | Default | Description |
+|---|---|---|---|
+| `--T1` | `float` | `1.0` | Lethal toxin ceiling $`\mathcal{T}_1 > 0`$ (where $`h(\mathcal{T}_1) = 1`$) |
+| `--delta-T` | `float` | `0.10` | Toxin ambient drift rate $`\delta_{\mathcal{T}} \in (0, 1]`$ |
+| `--beta` | `float` | `0.0008` | Toxin scrubbing slope $`\beta`$ in $`s(n) = \beta n / (1 + n / K_{\mathcal{T}})`$ |
+| `--K-T` | `float` | `500.0` | Toxin scrubbing saturation scale $`K_{\mathcal{T}}`$ |
+| `--h-gamma` | `float` | `2.0` | Toxin hazard exponent $`\gamma`$ in $`h(\mathcal{T}) = (\mathcal{T}/\mathcal{T}_1)^\gamma`$ |
+| `--h-R-max` | `float` | `0.0` | Maximum resource-scarcity hazard $`h_{\mathcal{R}}(0)`$ (`0.0` disables scarcity mortality) |
+| `--rho-surv` | `float` | `0.05` | Half-saturation resource share $`\rho_{\mathrm{surv}}`$ for survival |
+| `--h-R-hill` | `float` | `2.0` | Hill exponent $`m`$ in $`h_{\mathcal{R}}(\rho) = h_{\mathcal{R},\max}\,\rho_{\mathrm{surv}}^m / (\rho_{\mathrm{surv}}^m + \rho^m)`$ |
+| `--weibull-kappa` | `float` | `0.0` | Optional discrete Weibull wear-out shape $`\kappa > 0`$ (`0.0` disables wear-out) |
+| `--weibull-eta` | `float` | `62.0` | Weibull wear-out scale $`\eta > 0`$ |
 
 #### Cohort Zero-Sum Resource Boost & Schmitt Trigger
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--boost-lambda` | `float` | `0.0` | Extra share weight $\lambda$ per active boost token; `0.0` = off, multiplier $1 + \lambda m_t(a)$ |
-| `--boost-start` | `int` | `200` | Clock tick $t_{\mathrm{start}}$ when boosts activate (ignored if `--boost-R-hi > 0`) |
-| `--boost-amin` | `int` | `5` | Minimum selectable starting age $a_{\min}$ |
-| `--boost-amax` | `int` | `74` | Maximum selectable starting age $a_{\max}$ (strictly below $M - \gamma_{\mathrm{dur}}$) |
-| `--boost-dur` | `int` | `5` | Cohort boost tracking duration $\gamma_{\mathrm{dur}}$ (ticks) |
-| `--boost-cadence` | `int` | `1` | Trigger cadence $\kappa_{\mathrm{cad}}$ (ticks between random cohort picks) |
-| `--boost-R-hi` | `float` | `0.0` | Schmitt-trigger upper threshold $\mathcal{R}_{\mathrm{hi}}$ (`> 0` replaces `--boost-start` clock) |
-| `--boost-R-lo` | `float` | `0.0` | Schmitt-trigger lower threshold $\mathcal{R}_{\mathrm{lo}}$ (strictly below $\mathcal{R}_{\mathrm{hi}}$) |
+| `--boost-lambda` | `float` | `0.0` | Extra share weight $`\lambda`$ per active boost token (`0.0` = off; multiplier is $`1 + \lambda m_t(a)`$) |
+| `--boost-start` | `int` | `200` | Clock tick $`t_{\mathrm{start}}`$ when boosts activate (ignored if `--boost-R-hi > 0`) |
+| `--boost-amin` | `int` | `5` | Minimum selectable starting age $`a_{\min}`$ |
+| `--boost-amax` | `int` | `74` | Maximum selectable starting age $`a_{\max} < M - \gamma_{\mathrm{dur}}`$ |
+| `--boost-dur` | `int` | `5` | Cohort boost tracking duration $`\gamma_{\mathrm{dur}}`$ (ticks) |
+| `--boost-cadence` | `int` | `1` | Trigger cadence $`\kappa_{\mathrm{cad}}`$ (ticks between random cohort picks) |
+| `--boost-R-hi` | `float` | `0.0` | Schmitt-trigger upper threshold $`\mathcal{R}_{\mathrm{hi}}`$ (`> 0` replaces `--boost-start` clock) |
+| `--boost-R-lo` | `float` | `0.0` | Schmitt-trigger lower threshold $`\mathcal{R}_{\mathrm{lo}} < \mathcal{R}_{\mathrm{hi}}`$ |
 
 #### Simulation, Initialisation & Output
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--mode` | `choice` | `stochastic` | Dynamics mode: `stochastic`, `deterministic`, or `continuum` |
-| `--ticks` | `int` | `400` | Number of clock ticks $t \in \{0, \dots, T\}$ |
-| `--N-init` | `int` | `500` | Initial population size $N_0$ |
-| `--R-init` | `float` | `200.0` | Initial resource $\mathcal{R}_0^{\mathrm{init}}$ |
-| `--T-init` | `float` | `0.05` | Initial toxin $\mathcal{T}_0^{\mathrm{init}}$ |
+| `--ticks` | `int` | `400` | Number of clock ticks $`t \in \{0, \dots, T\}`$ |
+| `--N-init` | `int` | `500` | Initial population size $`N_0`$ |
+| `--R-init` | `float` | `200.0` | Initial resource $`\mathcal{R}_0^{\mathrm{init}}`$ |
+| `--T-init` | `float` | `0.05` | Initial toxin $`\mathcal{T}_0^{\mathrm{init}}`$ |
 | `--init-age-shape` | `choice` | `natural` | Initial age pyramid: `natural`, `prime`, `young`, or `old` |
 | `--seed` | `int` | `42` | PRNG seed for stochastic mode |
 | `--format` | `choice` | `markdown` | Stdout format: `markdown`, `json`, or `csv` |
@@ -113,17 +113,17 @@ python3 tools/pop_sim.py \
 ## 2. `tools/phase_scan.py` — Phase-Space Geometry & Sensitivity Scanner
 
 Requires `numpy`. Computes:
-1. Local dimensionless log-elasticities $E_p(Q) = \partial \ln Q / \partial \ln p$ for $Q \in \{P^*, P_{\min}, \lvert\lambda_{\max}(J)\rvert\}$ across four distinct operating regimes (clean baseline, persistent toxin, age-productive Weibull, near-Hopf).
-2. Global 14-D Saltelli variance-based Sobol indices ($S_1$ and $S_T$) for population viability and $\ln(1 + P^*)$.
-3. Three 2-D Jacobian phase-diagram grids: $(\mathcal{M}, \Sigma)$, $(\delta_{\mathcal{R}}, k)$, and $(a_{\mathrm{peak}}, \eta)$.
+1. Local dimensionless log-elasticities $`E_p(Q) = \partial \ln Q / \partial \ln p`$ for $`Q \in \{P^*, P_{\min}, \lvert\lambda_{\max}(J)\rvert\}`$ across four distinct operating regimes (clean baseline, persistent toxin, age-productive Weibull, near-Hopf).
+2. Global 14-D Saltelli variance-based Sobol indices ($`S_1`$ and $`S_T`$) for population viability and $`\ln(1 + P^*)`$.
+3. Three 2-D Jacobian phase-diagram grids: $`(\mathcal{M}, \Sigma)`$, $`(\delta_{\mathcal{R}}, k)`$, and $`(a_{\mathrm{peak}}, \eta)`$.
 
 ### CLI Arguments
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--out-dir` | `Path` | `data/phase` | Output directory for `.dat` grids, `sobol_indices.dat`, and `phase_scan_summary.json` |
-| `--sobol-n` | `int` | `512` | Base Saltelli sample size $N$; total evaluations $16 N$ |
-| `--grid-n` | `int` | `35` | Resolution per axis for each 2-D phase slice ($N_{\mathrm{grid}}^2$ Jacobian checks each) |
+| `--sobol-n` | `int` | `512` | Base Saltelli sample size $`N`$ (total evaluations $`= N \times (14 + 2)`$) |
+| `--grid-n` | `int` | `35` | Resolution per axis for each 2-D phase slice ($`N_{\mathrm{grid}}^2`$ Jacobian checks each) |
 | `--format` | `choice` | `markdown` | Stdout summary format: `markdown` or `json` |
 
 ### Examples
@@ -140,7 +140,7 @@ python3 tools/phase_scan.py --out-dir data/phase_hr --sobol-n 1024 --grid-n 50 -
 
 ## 3. `tools/boost_ablation.py` — Cohort-Boost Ablation Suite
 
-Requires `numpy`. Runs a fast vectorised multi-seed stochastic ablation (22 cases across cadence $\kappa_{\mathrm{cad}}$, random vs. deterministic rotation / fixed age, and age windows $[a_{\min}, a_{\max}]$ at fixed $\lambda$ and matched diverted share $f_{\mathrm{div}}$) on the 600-tick `typical_comp` baseline.
+Requires `numpy`. Runs a fast vectorised multi-seed stochastic ablation (22 cases across cadence $`\kappa_{\mathrm{cad}}`$, random vs. deterministic rotation / fixed age, and age windows $`[a_{\min}, a_{\max}]`$ at fixed $`\lambda`$ and matched diverted share $`f_{\mathrm{div}}`$) on the 600-tick `typical_comp` baseline.
 
 ### CLI Arguments
 
@@ -163,14 +163,14 @@ python3 tools/boost_ablation.py --seeds 1 2 3 4 5 6 7 8 9 10
 
 ## 4. `tools/boost_opt_scan.py` — Exact Continuum Boost Optimality Scanner
 
-Requires `numpy`. Scans both uniform random boosting on $[5, 74]$ across $\lambda \in [0.01, 20]$ and targeted fixed-age cohort boosting $[a_0..a_0+\gamma-1]$ across every starting age $a_0 \in [0, M-\gamma]$ to identify where zero-sum redistribution beats the unboosted baseline.
+Requires `numpy`. Scans both uniform random boosting on $`[5, 74]`$ across $`\lambda \in [0.01, 20]`$ and targeted fixed-age cohort boosting $`[a_0..a_0+\gamma-1]`$ across every starting age $`a_0 \in [0, M-\gamma]`$ to identify where zero-sum redistribution beats the unboosted baseline.
 
 ### CLI Arguments
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--dur` | `int` | `5` | Cohort boost duration $\gamma_{\mathrm{dur}}$ |
-| `--baseline` | `choice` | `nice` | Baseline regime: `nice` (convex abundance, $u^* = 5.21$) or `threshold` (concave subsistence, $u^* = 0.924$) |
+| `--dur` | `int` | `5` | Cohort boost duration $`\gamma_{\mathrm{dur}}`$ |
+| `--baseline` | `choice` | `nice` | Baseline regime: `nice` (convex abundance, $`u^* = 5.21`$) or `threshold` (concave subsistence, $`u^* = 0.924`$) |
 | `--out-json` | `Path` | `None` | Optional JSON output path; also exports `opt_{baseline}_rand.dat` and `opt_{baseline}_by_age.dat` |
 
 ### Examples
@@ -187,16 +187,16 @@ python3 tools/boost_opt_scan.py --baseline threshold --out-json data/boost_opt_t
 
 ## 5. `tools/pop_video.py` — HD MP4 Animation Renderer
 
-Requires `matplotlib`, `numpy`, and `ffmpeg`. Renders a 1280×720 H.264 MP4 showing live standing age-cohort density $\lvert A_t^{-1}(a) \rvert$ (with fertile band shading, $w(a)$, exact continuum equilibrium curve $x_a^*$, and gold/red boosted-cohort highlighting) above live time-series panels for $\lvert P_t \rvert$, $\mathcal{R}_t$, and (when non-zero) $\mathcal{T}_t$.
+Requires `matplotlib`, `numpy`, and `ffmpeg`. Renders a 1280×720 H.264 MP4 showing live standing age-cohort density $`\lvert A_t^{-1}(a) \rvert`$ (with fertile band shading, $`w(a)`$, exact continuum equilibrium curve $`x_a^*`$, and gold/red boosted-cohort highlighting) above live time-series panels for $`\lvert P_t \rvert`$, $`\mathcal{R}_t`$, and (when non-zero) $`\mathcal{T}_t`$.
 
 ### Presets (`--preset`)
 
 | Preset | Ticks | Description |
 |---|---|---|
-| `typical` | `300` | Nice-region Weibull + Beta productivity baseline without scarcity mortality ($P^* = 9186$) |
-| `typical_comp` | `600` | Convex abundance resource-competing baseline (`PopulaModelNice.mp4`, $P^* = 7707$) |
-| `threshold` | `600` | Concave subsistence-threshold baseline (`PopulaModelThreshold.mp4`, $P^* = 3356$) |
-| `typical_clean` | `300` | Same as `typical` with $\mathcal{T}_0^{\mathrm{init}} = 0$ (auto-hides toxin panel) |
+| `typical` | `300` | Nice-region Weibull + Beta productivity baseline without scarcity mortality ($`P^* = 9186`$) |
+| `typical_comp` | `600` | Convex abundance resource-competing baseline (`PopulaModelNice.mp4`, $`P^* = 7707`$) |
+| `threshold` | `600` | Concave subsistence-threshold baseline (`PopulaModelThreshold.mp4`, $`P^* = 3356`$) |
+| `typical_clean` | `300` | Same as `typical` with $`\mathcal{T}_0^{\mathrm{init}} = 0`$ (auto-hides toxin panel) |
 | `young_waves` | `360` | `typical` initialised with `young` pyramid to highlight demographic waves |
 
 ### CLI Arguments
@@ -206,11 +206,11 @@ Requires `matplotlib`, `numpy`, and `ffmpeg`. Renders a 1280×720 H.264 MP4 show
 | `--preset` | `choice` | `typical` | Base parameter preset (see table above) |
 | `--out` | `Path` | `PopulaModel.mp4` | Output MP4 file path |
 | `--fps` | `int` | `20` | Frames per second |
-| `--frame-stride` | `int` | `1` | Render every $k$-th tick (`2` halves render time for 600-tick runs) |
-| `--show-toxin` | `choice` | `auto` | Toxin panel policy: `auto` (show iff $\max \mathcal{T}_t > 10^{-6}$), `always`, or `never` |
+| `--frame-stride` | `int` | `1` | Render every $`k`$-th tick (`2` halves render time for 600-tick runs) |
+| `--show-toxin` | `choice` | `auto` | Toxin panel policy: `auto` (show iff $`\max \mathcal{T}_t > 10^{-6}`$), `always`, or `never` |
 | `--title` | `str` | `None` | Custom figure title |
 | `--save-stills` | `Path` | `None` | Optional directory to save start / mid / end verification PNG stills |
-| `--compare-baseline` | `flag` | `False` | Overlay live unboosted control ($\lambda = 0$) in translucent grey behind the experimental run |
+| `--compare-baseline` | `flag` | `False` | Overlay live unboosted control ($`\lambda = 0`$) in translucent grey behind the experimental run |
 | Parameter overrides | various | inherit preset | `--mode`, `--sigma`, `--ticks`, `--N-init`, `--R-init`, `--T-init`, `--init-age-shape`, `--seed`, `--alpha`, `--consume-c`, `--weibull-kappa`, `--weibull-eta`, `--prod-peak`, `--h-R-max`, `--rho-surv`, `--h-R-hill`, `--boost-start`, `--boost-amin`, `--boost-amax`, `--boost-dur`, `--boost-cadence`, `--boost-lambda`, `--boost-R-hi`, `--boost-R-lo`, `--z2-compat` |
 
 ### Examples
