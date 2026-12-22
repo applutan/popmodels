@@ -73,14 +73,14 @@ group action $G \curvearrowright X$ remains preserved by the dynamics.
 
    for a fixed positive ambient dilution scale $n_0 > 0$. Fix a
    non-decreasing generative response $\phi : [0, \infty) \to [0, \phi_{\max}]$
-   with $\phi(0) < \sigma / W < \phi_{\max} \le 1$ (for example,
+   with $\phi(0) < \sigma / W < \phi_{\max} \le 1$, for example
    $\phi(\rho) = \phi_{\max}\frac{\rho}{\rho_{1/2} + \rho}$ or
-   $\phi_{\max}(1 - e^{-\kappa \rho})$). Select a generating subset
-   $\mathcal{G}_t \subseteq \mathcal{M}_t$ of proportion $\phi(\rho_t)$
-   (either deterministically with
+   $\phi_{\max}(1 - e^{-\kappa \rho})$. Select a generating subset
+   $\mathcal{G}_t \subseteq \mathcal{M}_t$ of proportion $\phi(\rho_t)$—either
+   deterministically with
    $\lvert \mathcal{G}_t \rvert = \lfloor \phi(\rho_t) \lvert \mathcal{M}_t \rvert \rfloor$, or
    stochastically by including each $e \in \mathcal{M}_t$ independently
-   with probability $\phi(\rho_t)$), and set
+   with probability $\phi(\rho_t)$—and set
 
    $$
    \Pi_t = \mu(\mathcal{G}_t)

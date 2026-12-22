@@ -61,14 +61,14 @@ Pure-stdlib Python 3 simulator implementing the discrete-time $(P_t, A_t, \mathc
 
 | Flag | Type | Default | Description |
 |---|---|---|---|
-| `--boost-lambda` | `float` | `0.0` | Extra share weight $\lambda$ per active boost token (`0.0` = off; multiplier is $1 + \lambda m_t(a)$) |
+| `--boost-lambda` | `float` | `0.0` | Extra share weight $\lambda$ per active boost token; `0.0` = off, multiplier $1 + \lambda m_t(a)$ |
 | `--boost-start` | `int` | `200` | Clock tick $t_{\mathrm{start}}$ when boosts activate (ignored if `--boost-R-hi > 0`) |
 | `--boost-amin` | `int` | `5` | Minimum selectable starting age $a_{\min}$ |
-| `--boost-amax` | `int` | `74` | Maximum selectable starting age $a_{\max} < M - \gamma_{\mathrm{dur}}$ |
+| `--boost-amax` | `int` | `74` | Maximum selectable starting age $a_{\max}$ (strictly below $M - \gamma_{\mathrm{dur}}$) |
 | `--boost-dur` | `int` | `5` | Cohort boost tracking duration $\gamma_{\mathrm{dur}}$ (ticks) |
 | `--boost-cadence` | `int` | `1` | Trigger cadence $\kappa_{\mathrm{cad}}$ (ticks between random cohort picks) |
 | `--boost-R-hi` | `float` | `0.0` | Schmitt-trigger upper threshold $\mathcal{R}_{\mathrm{hi}}$ (`> 0` replaces `--boost-start` clock) |
-| `--boost-R-lo` | `float` | `0.0` | Schmitt-trigger lower threshold $\mathcal{R}_{\mathrm{lo}} < \mathcal{R}_{\mathrm{hi}}$ |
+| `--boost-R-lo` | `float` | `0.0` | Schmitt-trigger lower threshold $\mathcal{R}_{\mathrm{lo}}$ (strictly below $\mathcal{R}_{\mathrm{hi}}$) |
 
 #### Simulation, Initialisation & Output
 
@@ -122,7 +122,7 @@ Requires `numpy`. Computes:
 | Flag | Type | Default | Description |
 |---|---|---|---|
 | `--out-dir` | `Path` | `data/phase` | Output directory for `.dat` grids, `sobol_indices.dat`, and `phase_scan_summary.json` |
-| `--sobol-n` | `int` | `512` | Base Saltelli sample size $N$ (total evaluations $= N \times (14 + 2)$) |
+| `--sobol-n` | `int` | `512` | Base Saltelli sample size $N$; total evaluations $16 N$ |
 | `--grid-n` | `int` | `35` | Resolution per axis for each 2-D phase slice ($N_{\mathrm{grid}}^2$ Jacobian checks each) |
 | `--format` | `choice` | `markdown` | Stdout summary format: `markdown` or `json` |
 

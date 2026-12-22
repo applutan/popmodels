@@ -22,7 +22,7 @@ All six animations share $\sigma = 2$, $M = 80$, Weibull wear-out ($\kappa = 3.5
 | [PopulaModel_compare_boost20.mp4](PopulaModel_compare_boost20.mp4) | Live opacity-overlaid control vs. $\lambda = 20$ random cohort boost ($t \ge 200$, $-28.7\%$ contraction) |
 | [PopulaModel_compare_boost80.mp4](PopulaModel_compare_boost80.mp4) | Live opacity-overlaid control vs. $\lambda = 80$ random cohort boost (Allee crossing and toxin extinction at $t = 377$) |
 
-### Concave Threshold Trio (`threshold`, $u^* = \rho^*/\rho_{\mathrm{surv}} = 0.924 < u_{\mathrm{infl}} = 0.945$)
+### Concave Threshold Trio (`threshold`, $u^* = 0.924$, below inflection $u_{\mathrm{infl}} = 0.945$)
 
 | Animation | Description |
 |---|---|
